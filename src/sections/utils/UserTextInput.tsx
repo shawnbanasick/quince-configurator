@@ -11,7 +11,7 @@ interface UserTextInputProps {
   name: string;
   value: string;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "url";
   inputMode?: React.InputHTMLAttributes<HTMLInputElement>["inputMode"];
   autoComplete?: string;
 }

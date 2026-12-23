@@ -809,5 +809,7 @@
   "cloudflareStep13": "If you want to {{{b}}}UPDATE{{{/b}}} your project after making a change with the Configurator, login to your Cloudflare account and click on your project's name. Then, click on 'Pages' on the left side of the page.",
 
   "*** Dec 2026 update ***": "*** Dec 2026 update ***",
-  "errorNeedTwoOptions": "Please enter at least two entries, separated by ;;;"
+  "errorNeedTwoOptions": "Please enter at least two entries, separated by ;;;",
+  "show": "Show",
+  "hide": "Hide"
 }
