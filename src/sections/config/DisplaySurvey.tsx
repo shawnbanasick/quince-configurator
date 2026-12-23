@@ -701,7 +701,7 @@ const SurveyPageQuestions = () => {
   };
 
   return (
-    <div className="h-auto w-full  border-2 border-red-300">
+    <div className="h-auto w-full">
       <DeleteSurveyItemModal handleConfirmDelete={handleConfirmDelete} />
       <hr className="mt-12 h-1 bg-slate-400 rounded-md" />
       <h2 className="mt-12 mb-4">{t("surveyQuestionPreview")}</h2>

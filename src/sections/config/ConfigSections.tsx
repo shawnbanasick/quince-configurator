@@ -1,5 +1,5 @@
 import React from "react";
-import { useStore } from "../../globalState/useStore";
+import { useStore } from "../../globalState/useStore.js";
 import { Config1StudyTitle } from "./Config1StudyTitle";
 import { Config2SetupTarget } from "./Config2SetupTarget";
 import { Config4LinkProject } from "./Config4LinkProject";
@@ -14,24 +14,18 @@ import { Config12SurveyOptions } from "./Config12SurveyOptions";
 import { SurveyQuestionInput } from "./SurveyQuestionInput";
 import { Config3DesktopOnly } from "./Config3DesktopOnly";
 
-// const getDisplayMode = (state) => state.displayMode;
-const getShowSurvey = (state) => state.showSurvey;
+interface State {
+  showSurvey: boolean;
+}
+
+const getShowSurvey = (state: State): boolean => state.showSurvey;
 
 const ConfigSections: React.FC = () => {
-  // const { t } = useTranslation();
-  // const displayMode = useStore(getDisplayMode);
   const showSurvey = useStore(getShowSurvey);
-
-  // let display;
-  // if (displayMode === "beginner") {
-  //   display = true;
-  // } else {
-  //   display = false;
-  // }
 
   return (
     <>
-      <div className="flex flex-col align-center w-10/12 pl-10 pr-20 pt-2 pb-8 min-h-fit mb-40">
+      <div className="flex flex-col w-10/12 pl-10 pr-20 pt-2 pb-8 min-h-fit mb-40">
         <Config1StudyTitle />
         <Config2SetupTarget />
         <Config3DesktopOnly />
@@ -44,11 +38,7 @@ const ConfigSections: React.FC = () => {
         <Config10SortOptions />
         <Config11PostsortOptions />
         <Config12SurveyOptions />
-        <div
-          className={`transition-all duration-300 ease-in-out transform ${
-            showSurvey ? "opacity-100 scale-100" : "opacity-0 scale-100"
-          }`}
-        >
+        <div className={showSurvey ? "" : "hidden"}>
           <SurveyQuestionInput />
         </div>
       </div>
