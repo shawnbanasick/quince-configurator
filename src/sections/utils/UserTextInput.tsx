@@ -1,73 +1,70 @@
+import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+
 interface UserTextInputProps {
   classNameText: string;
   classNameLabel: string;
-  highlight: boolean;
+  highlight?: boolean;
   label: string;
-  disabled: boolean;
+  disabled?: boolean;
   placeholder: string;
   name: string;
   value: string;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  type?: "text" | "email" | "password";
+  inputMode?: React.InputHTMLAttributes<HTMLInputElement>["inputMode"];
+  autoComplete?: string;
 }
 
 const UserTextInput: React.FC<UserTextInputProps> = ({
-  label,
-  placeholder,
   classNameText,
   classNameLabel,
-  disabled,
+  highlight = false,
+  label,
+  disabled = false,
+  placeholder,
   name,
   value,
-  highlight,
   onChange,
+  type = "text",
+  inputMode,
+  autoComplete,
 }) => {
-  // props = label, stateId, sectionName, width, left, value, onChange, highlight, placeholder
+  const { t } = useTranslation();
+  const [isRevealed, setIsRevealed] = useState(false);
+  const isSecret = type === "password";
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(event);
-  };
-
-  if (disabled === true) {
-    highlight = false; // if disabled, no highlight
-  }
-
-  if (highlight === true) {
-    return (
-      <div className="flex flex-row w-[100%] focus-within:font-bold">
-        <label htmlFor={name} className={classNameLabel}>
-          <mark> {label ? label : ""}</mark>
-        </label>
-        <input
-          className={classNameText}
-          type="text"
-          id={name}
+  return (
+    <div className="flex flex-row w-full focus-within:font-bold">
+      <label htmlFor={name} className={classNameLabel}>
+        {highlight && !disabled ? <mark>{label}</mark> : label}
+      </label>
+      <input
+        className={classNameText}
+        type={isSecret && isRevealed ? "text" : type}
+        id={name}
+        name={name}
+        disabled={disabled}
+        placeholder={placeholder}
+        value={value}
+        onChange={onChange}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
+        spellCheck={isSecret ? false : undefined}
+      />
+      {isSecret && (
+        <button
+          type="button"
+          className="ml-2 self-center text-sm underline disabled:opacity-50"
           disabled={disabled}
-          name={name}
-          placeholder={placeholder}
-          value={value}
-          onChange={handleChange}
-        />
-      </div>
-    );
-  } else {
-    return (
-      <div className="flex flex-row w-[100%] focus-within:font-bold">
-        <label htmlFor={name} className={classNameLabel}>
-          {label ? label : ""}
-        </label>
-        <input
-          className={classNameText}
-          type="text"
-          id={name}
-          disabled={disabled}
-          name={name}
-          placeholder={placeholder}
-          value={value}
-          onChange={handleChange}
-        />
-      </div>
-    );
-  }
+          aria-controls={name}
+          onClick={() => setIsRevealed((revealed) => !revealed)}
+        >
+          {isRevealed ? t("hide", "Hide") : t("show", "Show")}
+        </button>
+      )}
+    </div>
+  );
 };
 
 export { UserTextInput };
