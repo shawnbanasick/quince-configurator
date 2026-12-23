@@ -1,5 +1,3 @@
-import { version } from "react";
-
 const createConfigXmlSlice = (set, get) => ({
   version: "1.0.12",
   devMode: false,
@@ -122,6 +120,7 @@ const createConfigXmlSlice = (set, get) => ({
   isEditingSurveyQuestion: false,
   isEditingSurveyQuestionIndex: -1,
   triggerSurveyQuestionDeleteModal: false,
+  sortDirection: "ltr",
 
   setPreventMobileAccess: (bool) => {
     set(() => ({ preventMobileAccess: bool }));

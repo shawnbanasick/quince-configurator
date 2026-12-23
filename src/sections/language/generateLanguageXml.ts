@@ -475,10 +475,10 @@ const generateLanguageXml = () => {
           useStore.getState().transferFailModalText,
         )}</item>   
         <item order="17-9" id="fallbackMessage">${encodeHTML(
-          useStore.getState().fallbackMessage,
+          useStore.getState().fallbackMessage || "Fallback Message",
         )}</item>   
         <item order="17-10" id="btnDownload">${encodeHTML(
-          useStore.getState().btnDownload,
+          useStore.getState().btnDownload || "Download Results",
         )}</item>   
         <item order="17-11" id="goodbyeMessage">${encodeHTML(
           useStore.getState().goodbyeMessage,
