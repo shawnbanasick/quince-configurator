@@ -20,7 +20,8 @@ type UploadStatus =
   | { kind: "readError" }
   | { kind: "importError" }
   | { kind: "noSupportedItems" }
-  | { kind: "ignoredItems"; count: number };
+  | { kind: "ignoredItems"; count: number }
+  | { kind: "success"; count: number };
 
 const UploadAndReadLanguageXml = () => {
   const { t } = useTranslation();
@@ -70,6 +71,8 @@ const UploadAndReadLanguageXml = () => {
       } else if (result.ignoredIds.length > 0) {
         setStatus({ kind: "ignoredItems", count: result.ignoredIds.length });
         console.warn("Unsupported language IDs skipped:", result.ignoredIds);
+      } else {
+        setStatus({ kind: "success", count: result.importedCount });
       }
     } catch (error) {
       if (!isCurrent()) return;
@@ -103,6 +106,11 @@ const UploadAndReadLanguageXml = () => {
         return t("languageXmlNoSupportedItems", {
           defaultValue: "The file contains no supported language IDs. No changes were made.",
         });
+      case "success":
+        return t("languageXmlLoaded", {
+          defaultValue: "Language file loaded. {{count}} entries imported.",
+          count: status.count,
+        });
       case "ignoredItems":
         return t("languageXmlIgnoredItems", {
           defaultValue: "Language file loaded. Unsupported language IDs skipped: {{count}}.",
@@ -112,6 +120,7 @@ const UploadAndReadLanguageXml = () => {
   };
 
   const isWarning = status?.kind === "ignoredItems";
+  const isSuccess = status?.kind === "success";
 
   return (
     <div className="flex flex-col items-center justify-center w-full" aria-busy={isLoading}>
@@ -147,8 +156,8 @@ const UploadAndReadLanguageXml = () => {
       </button>
       {status && (
         <p
-          role={isWarning ? "status" : "alert"}
-          className={`mt-2 max-w-[400px] w-full text-sm text-center ${isWarning ? "text-amber-800" : "text-red-700"}`}
+          role={isWarning || isSuccess ? "status" : "alert"}
+          className={`mt-2 max-w-[400px] w-full text-sm text-center ${isWarning ? "text-amber-800" : isSuccess ? "text-green-800" : "text-red-700"}`}
         >
           {getStatusMessage()}
         </p>

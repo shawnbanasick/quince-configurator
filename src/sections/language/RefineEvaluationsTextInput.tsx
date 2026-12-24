@@ -1,9 +1,4 @@
-import { UserTextInput } from "../utils/UserTextInput";
-import { UserTextAreaInput } from "../utils/UserTextAreaInput";
-import showSectionDefaults from "./showSectionDefaults";
-import clearSection from "./clearSection";
-import { useStore } from "../../globalState/useStore";
-import { useTranslation } from "react-i18next";
+import { LanguageTextSection, type LanguageField } from "./LanguageTextSection";
 import thin1 from "../../assets/images/thin-help-modal-1.png";
 import thin2 from "../../assets/images/thin-main-2.png";
 import thin3 from "../../assets/images/thin-agreement-3.png";
@@ -12,406 +7,43 @@ import thin5 from "../../assets/images/thin-disagreement-5.png";
 import thin6 from "../../assets/images/thin-finished-6.png";
 import thin7 from "../../assets/images/thin-nav-disabled-7.png";
 
-const getSetText = (state) => state.setText;
-const getThinningPreventNavModalHead = (state) =>
-  state.thinningPreventNavModalHead;
-const getThinningPreventNavModalText = (state) =>
-  state.thinningPreventNavModalText;
-const getInitialInstructionPart1 = (state) => state.initialInstructionPart1;
-const getInitialInstructionPart2 = (state) => state.initialInstructionPart2;
-const getInitialInstructionPart3 = (state) => state.initialInstructionPart3;
-const getFinalInstructions = (state) => state.finalInstructions;
-const getThinningPageTitle = (state) => state.thinPageTitle;
-const getRefinePageSubmitButton = (state) => state.thinPageSubmitButton;
-const getThinningPageNumStatesToSelect = (state) => state.numStatementsToSelect;
-const getThinningPageCurrentNumStatesSelected = (state) =>
-  state.currentlySelectedNumber;
-const getInitialInstructionNegPart1 = (state) =>
-  state.initialInstructionPartNeg1;
-const getInitialInstructionNegPart2 = (state) =>
-  state.initialInstructionPartNeg2;
-const getThinningHelpModalHead = (state) => state.thinningHelpModalHead;
-const getThinningHelpModalText = (state) => state.thinningHelpModalText;
+const referenceImages = [
+  { src: thin1, height: 600 },
+  { src: thin2, height: 600 },
+  { src: thin3, height: 600 },
+  { src: thin4, height: 600 },
+  { src: thin5, height: 600 },
+  { src: thin6, height: 600 },
+  { src: thin7, height: 600 },
+];
 
-const RefineEvaluationsTextInput = () => {
-  const setText = useStore(getSetText);
-  const thinningPreventNavModalHead = useStore(getThinningPreventNavModalHead);
-  const thinningPreventNavModalText = useStore(getThinningPreventNavModalText);
-  const initialInstructionPart1 = useStore(getInitialInstructionPart1);
-  const initialInstructionPart2 = useStore(getInitialInstructionPart2);
-  const initialInstructionPart3 = useStore(getInitialInstructionPart3);
-  const finalInstructions = useStore(getFinalInstructions);
-  const thinPageTitle = useStore(getThinningPageTitle);
-  const thinPageSubmitButtonText = useStore(getRefinePageSubmitButton);
-  const numStatementsToSelect = useStore(getThinningPageNumStatesToSelect);
-  const currentlySelectedNumber = useStore(
-    getThinningPageCurrentNumStatesSelected,
-  );
-  const initialInstructionPartNeg1 = useStore(getInitialInstructionNegPart1);
-  const initialInstructionPartNeg2 = useStore(getInitialInstructionNegPart2);
-  const thinningHelpModalHead = useStore(getThinningHelpModalHead);
-  const thinningHelpModalText = useStore(getThinningHelpModalText);
-  const { t } = useTranslation();
+const fields = [
+  { name: "thinningHelpModalHead", labelKey: "thinningHelpModalHead" },
+  { name: "thinningHelpModalText", labelKey: "thinningHelpModalText", height: 80 },
+  { name: "thinPageTitle", labelKey: "thinPageTitle" },
+  { name: "thinPageSubmitButton", labelKey: "thinPageSubmitButton" },
+  { name: "numStatementsToSelect", labelKey: "numStatementsToSelect" },
+  { name: "currentlySelectedNumber", labelKey: "currentlySelectedNumber" },
+  { name: "initialInstructionPart1", labelKey: "initialInstructionPart1", height: 80 },
+  { name: "initialInstructionPart2", labelKey: "initialInstructionPart2", height: 80 },
+  { name: "initialInstructionPart3", labelKey: "initialInstructionPart3", height: 60 },
+  { name: "initialInstructionPartNeg1", labelKey: "initialInstructionPartNeg1", height: 80 },
+  { name: "initialInstructionPartNeg2", labelKey: "initialInstructionPartNeg2", height: 80 },
+  { name: "finalInstructions", labelKey: "finalInstructions", height: 80 },
+  { name: "thinningPreventNavModalHead", labelKey: "thinningPreventNavModalHead" },
+  { name: "thinningPreventNavModalText", labelKey: "thinningPreventNavModalText", height: 150 },
+] satisfies readonly LanguageField[];
 
-  const handleRefImage1 = () => {
-    window.open(thin1, "Mobile Presort Main Image", "width=800, height=600");
-    return false;
-  };
-
-  const handleRefImage2 = () => {
-    window.open(thin2, "Mobile Presort Main Image", "width=800, height=600");
-    return false;
-  };
-
-  const handleRefImage3 = () => {
-    window.open(
-      thin3,
-      "Mobile Presort Re-Evaluate Modal",
-      "width=800, height=600",
-    );
-    return false;
-  };
-
-  const handleRefImage4 = () => {
-    window.open(
-      thin4,
-      "Mobile Presort Re-Evaluate Modal",
-      "width=800, height=600",
-    );
-    return false;
-  };
-
-  const handleRefImage5 = () => {
-    window.open(
-      thin5,
-      "Mobile Presort Re-Evaluate Modal",
-      "width=800, height=600",
-    );
-    return false;
-  };
-
-  const handleRefImage6 = () => {
-    window.open(
-      thin6,
-      "Mobile Presort Re-Evaluate Modal",
-      "width=800, height=600",
-    );
-    return false;
-  };
-
-  const handleRefImage7 = () => {
-    window.open(
-      thin7,
-      "Mobile Presort Re-Evaluate Modal",
-      "width=800, height=600",
-    );
-    return false;
-  };
-
-  const handleShowDefaults = (e) => {
-    showSectionDefaults(e.target.id);
-  };
-
-  const handleTextChange = (e) => {
-    setText(e.target.name, e.target.value);
-  };
-
-  const handleClearAll = (e) => {
-    clearSection(e.target.id);
-  };
-
-  return (
-    <div className="outline outline-2 outline-slate-500 p-2 w-[100%] rounded-sm bg-gray-100">
-      <div className="flex flex-row justify-between mb-4">
-        <h2>{`9. ${t("refineEvaluationsScreen")}`} </h2>
-        <div className="flex flex-row gap-4">
-          <button
-            id="refineDef"
-            className="bg-slate-300 p-2 rounded-md w-[200px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            onClick={handleShowDefaults}
-          >
-            {t("useDefaults")}
-          </button>
-          <button
-            id="refineClear"
-            className="bg-slate-300 p-2 rounded-md w-[200px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            onClick={handleClearAll}
-          >
-            {t("clearSection")}
-          </button>
-          <div className="flex items-center p-2 justify-center h-[50px] ">
-            {t("images")}
-          </div>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="mobilePresortImage1"
-            name="mobilePresortImage1"
-            onClick={handleRefImage1}
-          >
-            1
-          </button>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="mobilePresortImage2"
-            onClick={handleRefImage2}
-          >
-            2
-          </button>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="mobilePresortImage3"
-            onClick={handleRefImage3}
-          >
-            3
-          </button>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="mobilePresortImage4"
-            onClick={handleRefImage4}
-          >
-            4
-          </button>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="mobilePresortImage5"
-            onClick={handleRefImage5}
-          >
-            5
-          </button>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="mobilePresortImage6"
-            onClick={handleRefImage6}
-          >
-            6
-          </button>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="mobilePresortImage6"
-            onClick={handleRefImage7}
-          >
-            7
-          </button>
-        </div>
-      </div>
-      <div className="pl-10">
-        <UserTextInput
-          classNameText={`flex-1 mt-1 ml-2 block min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`9-1. ${t("thinningHelpModalHead")}`}
-          name="thinningHelpModalHead"
-          value={thinningHelpModalHead}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-2. ${t("thinningHelpModalText")}`}
-          name="thinningHelpModalText"
-          height={150}
-          value={thinningHelpModalText}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 ml-2 block min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`9-3. ${t("thinPageTitle")}`}
-          name="thinPageTitle"
-          value={thinPageTitle}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 ml-2 block min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`9-4. ${t("thinPageSubmitButton")}`}
-          name="thinPageSubmitButton"
-          value={thinPageSubmitButtonText}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 ml-2 block min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`9-5. ${t("numStatementsToSelect")}`}
-          name="numStatementsToSelect"
-          value={numStatementsToSelect}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 ml-2 block min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`9-6. ${t("currentlySelectedNumber")}`}
-          name="currentlySelectedNumber"
-          value={currentlySelectedNumber}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-7. ${t("initialInstructionPart1")}`}
-          name="initialInstructionPart1"
-          height={150}
-          value={initialInstructionPart1}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-        {/* <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[100px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label="8-12. Select Statements of Agreement Message 2"
-          name="agreeMostText"
-          // height={150}
-          value={agreeMostText}
-          height={150}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-          /> */}
-
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-8. ${t("initialInstructionPart2")}`}
-          name="initialInstructionPart2"
-          height={150}
-          value={initialInstructionPart2}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[60px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-9. ${t("initialInstructionPart3")}`}
-          name="initialInstructionPart3"
-          height={150}
-          value={initialInstructionPart3}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-10. ${t("initialInstructionPartNeg1")}`}
-          name="initialInstructionPartNeg1"
-          height={150}
-          value={initialInstructionPartNeg1}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-11. ${t("initialInstructionPartNeg2")}`}
-          name="initialInstructionPartNeg2"
-          height={150}
-          value={initialInstructionPartNeg2}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-12. ${t("finalInstructions")}`}
-          name="finalInstructions"
-          height={150}
-          value={finalInstructions}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 ml-2 block min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`9-13. ${t("thinningPreventNavModalHead")}`}
-          name="thinningPreventNavModalHead"
-          value={thinningPreventNavModalHead}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] min-h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`9-14. ${t("thinningPreventNavModalText")}`}
-          name="thinningPreventNavModalText"
-          height={150}
-          value={thinningPreventNavModalText}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-
-        {/* <UserTextInput
-          classNameText={`flex-1 mt-1 ml-2 block min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`8-15. ${t("thinningConfirmModalHead")}`}
-          name="thinningConfirmModalHead"
-          value={thinningConfirmModalHead}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[80px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`8-16. ${t("thinningConfirmModalText")}`}
-          name="thinningConfirmModalText"
-          height={150}
-          value={thinningConfirmModalText}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        /> */}
-      </div>
-    </div>
-  );
-};
+const RefineEvaluationsTextInput = () => (
+  <LanguageTextSection
+    sectionNumber={9}
+    titleKey="refineEvaluationsScreen"
+    defaultsId="refineDef"
+    clearId="refineClear"
+    fields={fields}
+    alternateBackground
+    referenceImages={referenceImages}
+  />
+);
 
 export { RefineEvaluationsTextInput };

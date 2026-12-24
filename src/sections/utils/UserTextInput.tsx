@@ -10,6 +10,7 @@ interface UserTextInputProps {
   disabled?: boolean;
   placeholder: string;
   name: string;
+  id?: string;
   value: string;
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   type?: "text" | "email" | "password" | "url";
@@ -26,6 +27,7 @@ const UserTextInput: React.FC<UserTextInputProps> = ({
   disabled = false,
   placeholder,
   name,
+  id = name,
   value,
   onChange,
   type = "text",
@@ -38,13 +40,13 @@ const UserTextInput: React.FC<UserTextInputProps> = ({
 
   return (
     <div className={classNameContainer}>
-      <label htmlFor={name} className={classNameLabel}>
+      <label htmlFor={id} className={classNameLabel}>
         {highlight && !disabled ? <mark>{label}</mark> : label}
       </label>
       <input
         className={classNameText}
         type={isSecret && isRevealed ? "text" : type}
-        id={name}
+        id={id}
         name={name}
         disabled={disabled}
         placeholder={placeholder}
@@ -59,7 +61,7 @@ const UserTextInput: React.FC<UserTextInputProps> = ({
           type="button"
           className="ml-2 self-center text-sm underline disabled:opacity-50"
           disabled={disabled}
-          aria-controls={name}
+          aria-controls={id}
           onClick={() => setIsRevealed((revealed) => !revealed)}
         >
           {isRevealed ? t("hide", "Hide") : t("show", "Show")}

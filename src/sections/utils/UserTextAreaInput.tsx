@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import { useStore } from "../../globalState/useStore.js";
+import { languageTextUpdates } from "../../globalState/createLanguageXmlSlice";
 
 interface UserTextAreaInputProps {
   tabIndex: string | number;
@@ -24,7 +25,7 @@ const UserTextAreaInput: React.FC<UserTextAreaInputProps> = ({
   const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     const next = event.currentTarget.value;
     setText(name, next);
-    try { localStorage.setItem(name, next); }
+    try { for (const [key, text] of Object.entries(languageTextUpdates(name, next))) localStorage.setItem(key, text); }
     catch (error) { console.warn("Text updated in memory, but persistence failed.", error); }
     onChange?.(event);
   };

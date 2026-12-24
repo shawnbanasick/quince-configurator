@@ -1,162 +1,31 @@
-import { UserTextInput } from "../utils/UserTextInput";
-import { UserTextAreaInput } from "../utils/UserTextAreaInput";
-import showSectionDefaults from "./showSectionDefaults";
-import clearSection from "./clearSection";
-import { useStore } from "../../GlobalState/useStore";
+import { LanguageTextSection, type LanguageField } from "./LanguageTextSection";
 import welcome1 from "../../assets/images/welcome-1.png";
 import welcome2 from "../../assets/images/welcome-2.png";
-import { useTranslation } from "react-i18next";
 
-const getSetText = (state) => state.setText;
-const getLangLandingHead = (state) => state.landingHead;
-const getLangWelcomeText = (state) => state.welcomeText;
-const getLangLandingHelpModalHead = (state) => state.landingHelpModalHead;
-const getLangLandingHelpModalText = (state) => state.landingHelpModalText;
-const getLangBtnNextLanding = (state) => state.btnNextLanding;
-const getLangBtnHelpLanding = (state) => state.btnHelpLanding;
+const referenceImages = [
+  { src: welcome1, height: 600 },
+  { src: welcome2, height: 300 },
+];
 
-const WelcomeScreenTextInput = () => {
-  const setText = useStore(getSetText);
-  const langLandingHead = useStore(getLangLandingHead);
-  const langWelcomeText = useStore(getLangWelcomeText);
-  const langLandingHelpModalHead = useStore(getLangLandingHelpModalHead);
-  const langLandingHelpModalText = useStore(getLangLandingHelpModalText);
-  const langBtnNextLanding = useStore(getLangBtnNextLanding);
-  const langBtnHelpLanding = useStore(getLangBtnHelpLanding);
-  const { t } = useTranslation();
+const fields = [
+  { name: "landingHead", labelKey: "landingHead", highlight: true },
+  { name: "welcomeText", labelKey: "welcomeText", height: 150, highlight: true },
+  { name: "landingHelpModalHead", labelKey: "landingHelpModalHead" },
+  { name: "landingHelpModalText", labelKey: "landingHelpModalText", height: 150, highlight: true },
+  { name: "btnNextLanding", labelKey: "btnNextLanding" },
+  { name: "btnHelpLanding", labelKey: "btnHelpLanding" },
+] satisfies readonly LanguageField[];
 
-  const handleRefImage = () => {
-    window.open(welcome1, "Welcome Image 1", "width=800, height=600");
-    return false;
-  };
-
-  const handleRefImage2 = () => {
-    window.open(welcome2, "Welcome Image 1", "width=800, height=300");
-    return false;
-  };
-
-  const handleShowDefaults = (e) => {
-    showSectionDefaults(e.target.id);
-  };
-
-  const handleTextChange = (e) => {
-    setText(e.target.name, e.target.value);
-  };
-
-  const handleClearAll = (e) => {
-    clearSection(e.target.id);
-  };
-
-  return (
-    <div className="outline outline-2 outline-slate-500 p-2 w-[100%] rounded-sm bg-gray-100">
-      <div className="flex flex-row justify-between mb-4">
-        <h2>{`5. ${t("welcomeScreen")}`} </h2>
-        <div className="flex flex-row gap-4">
-          <button
-            id="welcomeDef"
-            className="bg-slate-300 p-2 rounded-md w-[200px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            onClick={handleShowDefaults}
-          >
-            {t("useDefaults")}
-          </button>
-          <button
-            id="welcomeClear"
-            className="bg-slate-300 p-2 rounded-md w-[200px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            onClick={handleClearAll}
-          >
-            {t("clearSection")}
-          </button>
-          <div className="flex items-center p-2 justify-center  h-[50px] ">{t("images")}</div>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="consentImage"
-            onClick={handleRefImage}
-          >
-            1
-          </button>
-          <button
-            className="bg-slate-300 p-2 rounded-md w-[30px] h-[50px] hover:bg-slate-400 hover:font-semibold"
-            id="consentImage"
-            onClick={handleRefImage2}
-          >
-            2
-          </button>
-        </div>
-      </div>
-      <div className="pl-10">
-        <UserTextInput
-          classNameText={`flex-1 mt-1 block min-w-[200px] ml-2 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`5-1. ${t("landingHead")}`}
-          name="landingHead"
-          value={langLandingHead}
-          onChange={handleTextChange}
-          highlight={true}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[150px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`5-2. ${t("welcomeText")}`}
-          name="welcomeText"
-          height={150}
-          value={langWelcomeText}
-          onChange={handleTextChange}
-          highlight={true}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 block min-w-[200px] ml-2 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`5-3. ${t("landingHelpModalHead")}`}
-          name="landingHelpModalHead"
-          value={langLandingHelpModalHead}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextAreaInput
-          classNameText={`flex-1 ml-2 mt-1  self-start min-w-[400px] h-[150px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none self-center`}
-          label={`5-4. ${t("landingHelpModalText")}`}
-          name="landingHelpModalText"
-          height={150}
-          value={langLandingHelpModalText}
-          onChange={handleTextChange}
-          highlight={true}
-          placeholder=""
-          disabled={false}
-          tabIndex="0"
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 block min-w-[200px] ml-2 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`5-5. ${t("btnNextLanding")}`}
-          name="btnNextLanding"
-          value={langBtnNextLanding}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-        <UserTextInput
-          classNameText={`flex-1 mt-1 block min-w-[200px] ml-2 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-blue-500 focus:outline-2 select-none sm:text-sm disabled:opacity-50 font-normal`}
-          classNameLabel={`w-auto content-center pt-1 mr-1 disabled:opacity-50 select-none`}
-          label={`5-6. ${t("btnHelpLanding")}`}
-          name="btnHelpLanding"
-          value={langBtnHelpLanding}
-          onChange={handleTextChange}
-          highlight={false}
-          placeholder=""
-          disabled={false}
-        />
-      </div>
-    </div>
-  );
-};
+const WelcomeScreenTextInput = () => (
+  <LanguageTextSection
+    sectionNumber={5}
+    titleKey="welcomeScreen"
+    defaultsId="welcomeDef"
+    clearId="welcomeClear"
+    fields={fields}
+    alternateBackground
+    referenceImages={referenceImages}
+  />
+);
 
 export { WelcomeScreenTextInput };

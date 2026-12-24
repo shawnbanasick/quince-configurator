@@ -1,7 +1,7 @@
-import { memo, type ChangeEvent } from "react";
+import { memo, useId, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "../../globalState/useStore";
-import type { LanguageFieldName } from "../../globalState/createLanguageXmlSlice";
+import { languageTextUpdates, type LanguageFieldName } from "../../globalState/createLanguageXmlSlice";
 import { UserTextInput } from "../utils/UserTextInput";
 import { UserTextAreaInput } from "../utils/UserTextAreaInput";
 import showSectionDefaults from "./showSectionDefaults";
@@ -12,6 +12,8 @@ export interface LanguageField {
   labelKey: string;
   labelFallback?: string;
   highlight?: boolean;
+  /** Complete display number, e.g. "7-3b". Defaults to section-index. */
+  fieldNumber?: string;
   /** If defined, render a textarea with this minimum height in pixels. */
   height?: number;
 }
@@ -54,6 +56,7 @@ const LanguageTextField = memo(function LanguageTextField({
   number: string;
 }) {
   const { t } = useTranslation();
+  const inputId = useId();
   const value = useStore((state) => (state as LanguageEditorState)[field.name]);
   const setText = useStore((state) => (state as LanguageEditorState).setText);
   const label = `${number}. ${t(field.labelKey, { defaultValue: field.labelFallback ?? field.labelKey })}`;
@@ -75,7 +78,9 @@ const LanguageTextField = memo(function LanguageTextField({
     setText(field.name, next);
     // Match the existing textarea's persistence behavior.
     try {
-      localStorage.setItem(field.name, next);
+      for (const [name, text] of Object.entries(languageTextUpdates(field.name, next))) {
+        localStorage.setItem(name, text);
+      }
     } catch (error) {
       console.warn("Text updated in memory, but persistence failed.", error);
     }
@@ -87,7 +92,7 @@ const LanguageTextField = memo(function LanguageTextField({
     return <UserTextAreaInput {...common} height={field.height} tabIndex={0} />;
   }
 
-  return <UserTextInput {...common} onChange={handleChange} />;
+  return <UserTextInput {...common} id={inputId} onChange={handleChange} />;
 });
 
 function openReferenceImage(image: ReferenceImage) {
@@ -105,6 +110,7 @@ export function LanguageTextSection({
   alternateBackground = false,
 }: SectionProps) {
   const { t } = useTranslation();
+  const instanceId = useId();
   const title = t(titleKey, { defaultValue: titleFallback ?? titleKey });
 
   return (
@@ -112,11 +118,11 @@ export function LanguageTextSection({
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2>{sectionNumber}. {title}</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" id={defaultsId} className={buttonClass}
+          <button type="button" id={`${defaultsId}-${instanceId}`} data-section-action={defaultsId} className={buttonClass}
             onClick={() => showSectionDefaults(defaultsId)}>
             {t("useDefaults")}
           </button>
-          <button type="button" id={clearId} className={buttonClass}
+          <button type="button" id={`${clearId}-${instanceId}`} data-section-action={clearId} className={buttonClass}
             onClick={() => clearSection(clearId)}>
             {t("clearSection")}
           </button>
@@ -136,7 +142,7 @@ export function LanguageTextSection({
       </div>
       <div className="flex flex-col gap-1 md:pl-10">
         {fields.map((field, index) => (
-          <LanguageTextField key={field.name} field={field} number={`${sectionNumber}-${index + 1}`} />
+          <LanguageTextField key={field.name} field={field} number={field.fieldNumber ?? `${sectionNumber}-${index + 1}`} />
         ))}
       </div>
     </section>

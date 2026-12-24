@@ -1,579 +1,348 @@
-import encodeHTML from "../utils/encodeHTML";
+import encodeHTML, { escapeXmlText, assertXmlText } from "../utils/encodeHTML";
 import { useStore } from "../../globalState/useStore.js";
+import {
+  englishLanguageDefaults,
+  legacyLanguageIds,
+  type LanguageFieldName,
+} from "../../globalState/languageDefaults";
 
-const generateLanguageXml = () => {
-  // STUDY TITLE
-  let studyTitle = useStore.getState().studyTitle;
-  if (studyTitle === null || studyTitle === undefined) {
-    studyTitle = "my Q study";
-  }
-  let xmlFileVersion = useStore.getState().xmlFileVersion;
-  let xmlIterationDate = useStore.getState().xmlIterationDate;
-
-  let getCurrentTimestamp = () => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth() + 1; // getMonth() returns 0-11
-    const day = now.getDate();
-    const hours = now.getHours();
-    const minutes = now.getMinutes().toString().padStart(2, "0");
-
-    return `${year}-${month}-${day}@${hours}:${minutes}`;
-  };
-
-  const creationDate = getCurrentTimestamp();
-
-  let data = `<?xml version="1.0" encoding="UTF-8"?>
-
-   <language version="${xmlFileVersion}" htmlParse="true">;
-
-        <!-- 0. FILE INFORMATION -->
-        <info order="0-1" id="languageFileVersion">${xmlFileVersion}</info>
-        <info order="0-2" id="iterationDate">${xmlIterationDate}</info>
-        <info order="0-3" id="studyTitle">${studyTitle}</info> 
-        <info order="0-4" id="creationDate">${creationDate}</info> 
-
-        <!-- 1. MULTIPLE SCREENS AND FOOTER -->
-        <item order= "1-1" id="btnHelp">${encodeHTML(useStore.getState().btnHelp)}</item>
-        <item order= "1-2" id="fontSizeText">${encodeHTML(useStore.getState().fontSizeText)}</item>
-        <item order= "1-3" id="cardHeightText">${encodeHTML(
-          useStore.getState().cardHeightText,
-        )}</item>
-        <item order= "1-4" id="btnNext">${encodeHTML(useStore.getState().btnNext)}</item>
-        <item order= "1-5" id="stepCompletedMessage">${encodeHTML(
-          useStore.getState().stepCompletedMessage,
-        )}</item>
-        <item order= "1-6" id="screenOrientationText">${encodeHTML(
-          useStore.getState().screenOrientationText,
-        )}</item>
-        <item order= "1-7" id="mobileTextSize">${encodeHTML(
-          useStore.getState().mobileTextSize,
-        )}</item>
-        <item order= "1-8" id="mobileViewSize">${encodeHTML(
-          useStore.getState().mobileViewSize,
-        )}</item>
-        <item order= "1-9" id="mobileModalButtonCancel">${encodeHTML(
-          useStore.getState().mobileModalButtonCancel,
-        )}</item>
-        <item order= "1-10" id="expandViewMessage">${encodeHTML(
-          useStore.getState().expandViewMessage,
-        )}</item>
-        
-       <!-- 2. PREVENT MOBILE ACCESS SCREEN -->
-       <item order= "2-1" id="preventMobileTitle">${encodeHTML(
-         useStore.getState().preventMobileTitle,
-       )}</item>
-       <item order= "2-2" id="preventMobileMessage">${encodeHTML(
-         useStore.getState().preventMobileMessage,
-       )}</item>
-        
-        <!-- 3. CONSENT SCREEN -->
-        <item order= "3-1" id="consentTitleBarText">${encodeHTML(
-          useStore.getState().consentTitleBarText,
-        )}</item>
-        <item order= "3-2" id="consentText">${encodeHTML(useStore.getState().consentText)}</item>
-        <item order= "3-3" id="consentHelpModalHead">${encodeHTML(
-          useStore.getState().consentHelpModalHead,
-        )}</item>
-        <item order= "3-4" id="consentHelpModalText">${encodeHTML(
-          useStore.getState().consentHelpModalText,
-        )}</item>
-        <item order= "3-5" id="btnHelpConsent">${encodeHTML(
-          useStore.getState().btnHelpConsent,
-        )}</item>
-        <item order= "3-6" id="btnNextConsent">${encodeHTML(
-          useStore.getState().btnNextConsent,
-        )}</item>
-
-        <!-- 4. ACCESS CONTROL - only displayed if access is restricted -->
-        <item order= "4-1" id="loginWelcomeText">${encodeHTML(
-          useStore.getState().loginWelcomeText,
-        )}</item>
-        <item order= "4-2" id="loginHeaderText">${encodeHTML(
-          useStore.getState().loginHeaderText,
-        )}</item>
-        <item order= "4-3" id="loginPartIdText">${encodeHTML(
-          useStore.getState().loginPartIdText,
-        )}</item>
-        <item order= "4-4" id="accessCodeText">${encodeHTML(
-          useStore.getState().accessCodeText,
-        )}</item>
-        <item order= "4-5" id="accessInputText">${encodeHTML(
-          useStore.getState().accessInputText,
-        )}</item>
-        <item order= "4-6" id="partIdWarning">${encodeHTML(
-          useStore.getState().partIdWarning,
-        )}</item>
-        <item order= "4-7" id="accessCodeWarning">${encodeHTML(
-          useStore.getState().accessCodeWarning,
-        )}</item>
-        <item order= "4-8" id="loginSubmitButtonText">${encodeHTML(
-          useStore.getState().loginSubmitButtonText,
-        )}</item>
-        
-        <!-- 5. WELCOME (LANDING) SCREEN -->
-        <item order= "5-1" id="landingHead">${encodeHTML(useStore.getState().landingHead)}</item>
-        <item order= "5-2" id="welcomeText">${encodeHTML(
-          useStore.getState().welcomeText,
-        )}</item>        
-        <item order= "5-3" id="landingHelpModalHead">${encodeHTML(
-          useStore.getState().landingHelpModalHead,
-        )}</item>
-        <item order= "5-4" id="landingHelpModalText">${encodeHTML(
-          useStore.getState().landingHelpModalText,
-        )}</item>
-        <item order= "5-5" id="btnHelpLanding">${encodeHTML(
-          useStore.getState().btnHelpLanding,
-        )}</item>
-        <item order= "5-6" id="btnNextLanding">${encodeHTML(
-          useStore.getState().btnNextLanding,
-        )}</item>
-
-        <!-- 6. MOBILE WELCOME (LANDING) SCREEN -->
-        <item order= "6-1" id="mobileWelcomeText">${encodeHTML(
-          useStore.getState().mobileWelcomeText,
-        )}</item>
-
-        <!-- 7. PRESORT: rough sorting into three piles -->
-        <item order= "7-1" id="logInFirst">${encodeHTML(useStore.getState().logInFirst)}</item>
-        <item order= "7-2" id="titleBarText">${encodeHTML(useStore.getState().titleBarText)}</item>
-        <item order= "7-3" id="presortAgreement">${encodeHTML(
-          useStore.getState().presortAgreement,
-        )}</item>
-        <item order= "7-3b" id="press3">${encodeHTML(useStore.getState().press3)}</item>
-        <item order= "7-4" id="presortNeutral">${encodeHTML(
-          useStore.getState().presortNeutral,
-        )}</item>
-        <item order= "7-4b" id="press2">${encodeHTML(useStore.getState().press2)}</item>
-        <item order= "7-5" id="presortDisagreement">${encodeHTML(
-          useStore.getState().presortDisagreement,
-        )}</item>
-        <item order= "7-5b" id="press1">${encodeHTML(useStore.getState().press1)}</item>
-        <item order= "7-6" id="presortStatements">${encodeHTML(
-          useStore.getState().presortStatements,
-        )}</item>
-        <item order= "7-7" id="presortOnPageInstructions">${encodeHTML(
-          useStore.getState().presortOnPageInstructions,
-        )}</item>
-        <item order= "7-8" id="presortModalHead">${encodeHTML(
-          useStore.getState().presortModalHead,
-        )}</item>
-        <item order= "7-9" id="presortModalText">${encodeHTML(
-          useStore.getState().presortModalText,
-        )}</item>
-        <item order= "7-10" id="presortPreventNavModalHead">${encodeHTML(
-          useStore.getState().presortPreventNavModalHead,
-        )}</item>
-        <item order= "7-11" id="presortPreventNavModalText">${encodeHTML(
-          useStore.getState().presortPreventNavModalText,
-        )}</item>
-        <item order= "7-12" id="presortFinishedModalHead">${encodeHTML(
-          useStore.getState().presortFinishedModalHead,
-        )}</item>
-        <item order= "7-13" id="presortFinishedModalText">${encodeHTML(
-          useStore.getState().presortFinishedModalText,
-        )}</item>
-        <item order= "7-14" id="presortImageSortInstructions">${encodeHTML(
-          useStore.getState().presortImageSortInstructions,
-        )}</item>        
-
-        <!-- 8. MOBILE PRESORT -->
-        <item order= "8-1" id="mobilePresortHelpModalHead">${encodeHTML(
-          useStore.getState().mobilePresortHelpModalHead,
-        )}</item>
-        <item order= "8-2" id="mobilePresortHelpModalText">${encodeHTML(
-          useStore.getState().mobilePresortHelpModalText,
-        )}</item>
-        <item order= "8-3" id="mobilePresortConditionsOfInstruction">${encodeHTML(
-          useStore.getState().mobilePresortConditionsOfInstruction,
-        )}</item>
-        <item order= "8-4" id="mobilePresortCompletedLabel">${encodeHTML(
-          useStore.getState().mobilePresortCompletedLabel,
-        )}</item>
-        <item order= "8-5" id="mobilePresortAssignLeft">${encodeHTML(
-          useStore.getState().mobilePresortAssignLeft,
-        )}</item>
-        <item order= "8-6" id="mobilePresortAssignRight">${encodeHTML(
-          useStore.getState().mobilePresortAssignRight,
-        )}</item>
-        <item order= "8-7" id="mobilePresortRedoModalHead">${encodeHTML(
-          useStore.getState().mobilePresortRedoModalHead,
-        )}</item>
-        <item order= "8-8" id="mobilePresortRedoModalConfirmButton">${encodeHTML(
-          useStore.getState().mobilePresortRedoModalConfirmButton,
-        )}</item>
-        <item order= "8-9" id="mobilePresortEvaluationsComplete">${encodeHTML(
-          useStore.getState().mobilePresortEvaluationsComplete,
-        )}</item>
-        <item order= "8-10" id="mobilePresortFinishedModalHead">${encodeHTML(
-          useStore.getState().mobilePresortFinishedModalHead,
-        )}</item>
-        <item order= "8-11" id="mobilePresortFinishedModalText">${encodeHTML(
-          useStore.getState().mobilePresortFinishedModalText,
-        )}</item>
-        <item order= "8-12" id="mobilePresortPreventNavModalHead">${encodeHTML(
-          useStore.getState().mobilePresortPreventNavModalHead,
-        )}</item>
-        <item order= "8-13" id="mobilePresortPreventNavModalText">${encodeHTML(
-          useStore.getState().mobilePresortPreventNavModalText,
-        )}</item>      
-        <item order= "8-14" id="mobilePresortProcessCompleteMessage">${encodeHTML(
-          useStore.getState().mobilePresortProcessCompleteMessage,
-        )}</item>      
-             
-
-        <!-- 9. THINNING -->
-        <item order= "9-1" id="thinningHelpModalHead">${encodeHTML(
-          useStore.getState().thinningHelpModalHead,
-        )}</item>
-         <item order= "9-2" id="thinningHelpModalText">${encodeHTML(
-           useStore.getState().thinningHelpModalText,
-         )}</item>
-         <item order= "9-3" id="thinPageTitle">${encodeHTML(
-           useStore.getState().thinPageTitle,
-         )}</item>
-         <item order= "9-4" id="thinPageSubmitButton">${encodeHTML(
-           useStore.getState().thinPageSubmitButton,
-         )}</item>
-         <item order= "9-5" id="numStatementsToSelect">${encodeHTML(
-           useStore.getState().numStatementsToSelect,
-         )}</item>
-         <item order= "9-6" id="currentlySelectedNumber">${encodeHTML(
-           useStore.getState().currentlySelectedNumber,
-         )}</item>
-         <item order= "9-7" id="initialInstructionPart1">${encodeHTML(
-           useStore.getState().initialInstructionPart1,
-         )}</item>
-         <item order= "9-8" id="initialInstructionPart2">${encodeHTML(
-           useStore.getState().initialInstructionPart2,
-         )}</item>
-         <item order= "9-9" id="initialInstructionPart3">${encodeHTML(
-           useStore.getState().initialInstructionPart3,
-         )}</item>
-         <item order= "9-10" id="initialInstructionPartNeg1">${encodeHTML(
-           useStore.getState().initialInstructionPartNeg1,
-         )}</item>
-         <item order= "9-11" id="initialInstructionPartNeg2">${encodeHTML(
-           useStore.getState().initialInstructionPartNeg2,
-         )}</item>
-         <item order= "9-12" id="finalInstructions">${encodeHTML(
-           useStore.getState().finalInstructions,
-         )}</item>
-         <item order= "9-13" id="thinningPreventNavModalHead">${encodeHTML(
-           useStore.getState().thinningPreventNavModalHead,
-         )}</item>
-         <item order= "9-14" id="thinningPreventNavModalText">${encodeHTML(
-           useStore.getState().thinningPreventNavModalText,
-         )}</item>
-         
-        <!-- 10. MOBILE THINNING -->
-        <item order="10-1" id="mobileThinHelpModalHead">${encodeHTML(
-          useStore.getState().mobileThinHelpModalHead,
-        )}</item>
-        <item order="10-2" id="mobileThinHelpModalText">${encodeHTML(
-          useStore.getState().mobileThinHelpModalText,
-        )}</item>
-        <item order="10-3" id="mobileThinConditionsOfInstruction">${encodeHTML(
-          useStore.getState().mobileThinConditionsOfInstruction,
-        )}</item>
-        <item order="10-4" id="mobileThinSelectedText">${encodeHTML(
-          useStore.getState().mobileThinSelectedText,
-        )}</item>
-        <item order="10-5" id="mobileThinSubmitButtonText">${encodeHTML(
-          useStore.getState().mobileThinSubmitButtonText,
-        )}</item>
-        <item order="10-6" id="mobileGuidanceModalRight1Header">${encodeHTML(
-          useStore.getState().mobileGuidanceModalRight1Header,
-        )}</item>
-        <item order="10-7" id="mobileGuidanceModalRight1Text">${encodeHTML(
-          useStore.getState().mobileGuidanceModalRight1Text,
-        )}</item>
-        <item order="10-8" id="mobileGuidanceModalLeft1Header">${encodeHTML(
-          useStore.getState().mobileGuidanceModalLeft1Header,
-        )}</item>
-        <item order="10-9" id="mobileGuidanceModalLeft1Text">${encodeHTML(
-          useStore.getState().mobileGuidanceModalLeft1Text,
-        )}</item>
-        <item order="10-10" id="mobileGuidanceModalRight2Header">${encodeHTML(
-          useStore.getState().mobileGuidanceModalRight2Header,
-        )}</item>
-        <item order="10-11" id="mobileGuidanceModalRight2Text">${encodeHTML(
-          useStore.getState().mobileGuidanceModalRight2Text,
-        )}</item>
-        <item order="10-12" id="mobileGuidanceModalLeft2Header">${encodeHTML(
-          useStore.getState().mobileGuidanceModalLeft2Header,
-        )}</item>
-        <item order="10-13" id="mobileGuidanceModalLeft2Text">${encodeHTML(
-          useStore.getState().mobileGuidanceModalLeft2Text,
-        )}</item>
-        <item order="10-14" id="mobileThinScrollBottomModalHead">${encodeHTML(
-          useStore.getState().mobileThinScrollBottomModalHead,
-        )}</item>
-        <item order="10-15" id="mobileThinScrollBottomModalText">${encodeHTML(
-          useStore.getState().mobileThinScrollBottomModalText,
-        )}</item>
-        <item order="10-16" id="moveTopMobileHead">${encodeHTML(
-          useStore.getState().moveTopMobileHead,
-        )}</item>
-        <item order="10-17" id="moveAllTopMobileText">${encodeHTML(
-          useStore.getState().moveAllTopMobileText,
-        )}</item>
-        <item order="10-18" id="moveTopMobileButtonOK">${encodeHTML(
-          useStore.getState().moveTopMobileButtonOK,
-        )}</item>
-        <item order="10-19" id="mobileThinPreventNavModalHead">${encodeHTML(
-          useStore.getState().mobileThinPreventNavModalHead,
-        )}</item>
-        <item order="10-20" id="mobileThinPreventNavModalText">${encodeHTML(
-          useStore.getState().mobileThinPreventNavModalText,
-        )}</item>
-        <item order="10-21" id="mobileThinProcessCompleteMessage">${encodeHTML(
-          useStore.getState().mobileThinProcessCompleteMessage,
-        )}</item>
- 
-        <!-- 11. SORT -->
-        <item order="11-1" id="sortHelpModalHead">${encodeHTML(
-          useStore.getState().sortHelpModalHead,
-        )}</item>
-        <item order="11-2" id="sortHelpModalText">${encodeHTML(
-          useStore.getState().sortHelpModalText,
-        )}</item>
-        <item order="11-3"  id="sortAgreement">${encodeHTML(
-          useStore.getState().sortAgreement,
-        )}</item>
-        <item order="11-4" id="sortDisagreement">${encodeHTML(
-          useStore.getState().sortDisagreement,
-        )}</item>
-        <item order="11-5" id="condOfInst">${encodeHTML(useStore.getState().condOfInst)}</item>
-        <item order="11-6" id="sortOverloadedColumnModalHead">${encodeHTML(
-          useStore.getState().sortOverloadedColumnModalHead,
-        )}</item>
-        <item order="11-7" id="sortOverloadedColumnModalText">${encodeHTML(
-          useStore.getState().sortOverloadedColumnModalText,
-        )}</item>
-
-        <!-- 12. MOBILE SORT -->
-        <item order="12-1" id="mobileSortHelpModalHead">${encodeHTML(
-          useStore.getState().mobileSortHelpModalHead,
-        )}</item>
-        <item order="12-2" id="mobileSortHelpModalText">${encodeHTML(
-          useStore.getState().mobileSortHelpModalText,
-        )}</item>
-        <item order="12-3" id="mobileSortConditionsOfInstruction">${encodeHTML(
-          useStore.getState().mobileSortConditionsOfInstruction,
-        )}</item>
-        <item order="12-4" id="mobileSortScrollBottomModalHead">${encodeHTML(
-          useStore.getState().mobileSortScrollBottomModalHead,
-        )}</item>
-        <item order="12-5" id="mobileSortScrollBottomModalText">${encodeHTML(
-          useStore.getState().mobileSortScrollBottomModalText,
-        )}</item>
-        <item order="12-6" id="mobileSortSwapModalHead">${encodeHTML(
-          useStore.getState().mobileSortSwapModalHead,
-        )}</item>
-        <item order="12-7" id="mobileSortSwapModalConfirmButton">${encodeHTML(
-          useStore.getState().mobileSortSwapModalConfirmButton,
-        )}</item>
-        <item order="12-8" id="mobileSortSwapModalSuccessMessage">${encodeHTML(
-          useStore.getState().mobileSortSwapModalSuccessMessage,
-        )}</item>
-
-       <!-- 13. POSTSORT: comments - only displayed if showStep3 = TRUE in config.xml -->
-       <item order="13-1" id="postsortModalHead">${encodeHTML(
-         useStore.getState().postsortModalHead,
-       )}</item>
-       <item order="13-2" id="postsortModalText">${encodeHTML(
-         useStore.getState().postsortModalText,
-       )}</item>
-       <item order="13-3" id="postsortHeader">${encodeHTML(
-         useStore.getState().postsortHeader,
-       )}</item>
-       <item order="13-4" id="postsortInstructions">${encodeHTML(
-         useStore.getState().postsortInstructions,
-       )}</item>
-        <item order="13-5" id="placeholder">${encodeHTML(useStore.getState().placeholder)}</item>
-        <item order="13-6" id="postsortPlacedOn">${encodeHTML(useStore.getState().postsortPlacedOn)}</item>
-        <item order="13-7" id="postsortAgreement">${encodeHTML(
-          useStore.getState().postsortAgreement,
-        )}</item>
-        <item order="13-8" id="postsortDisagreement">${encodeHTML(
-          useStore.getState().postsortDisagreement,
-        )}</item>
-        <item order="13-9" id="postsortBackButtonText">${encodeHTML(
-          useStore.getState().postsortBackButtonText,
-        )}</item>
-        <item order="13-10" id="postsortPreventNavModalHead">${encodeHTML(
-          useStore.getState().postsortPreventNavModalHead,
-        )}</item>
-        <item order="13-11" id="postsortPreventNavModalText">${encodeHTML(
-          useStore.getState().postsortPreventNavModalText,
-        )}</item>
-
-
-       <!-- 14. MOBILE POSTSORT: comments - only displayed if showStep3 = TRUE in config.xml -->
-       <item order="14-1" id="mobilePostsortHelpModalHead">${encodeHTML(
-         useStore.getState().mobilePostsortHelpModalHead,
-       )}</item>
-       <item order="14-2" id="mobilePostsortHelpModalText">${encodeHTML(
-         useStore.getState().mobilePostsortHelpModalText,
-       )}</item>
-       <item order="14-3" id="mobilePostsortSortbarText">${encodeHTML(
-         useStore.getState().mobilePostsortSortbarText,
-       )}</item>
-       <item order="14-4" id="mobilePostsortPlaceholder">${encodeHTML(
-         useStore.getState().mobilePostsortPlaceholder,
-       )}</item>
-       <item order="14-5" id="mobilePostsortPreventNavModalHead">${encodeHTML(
-         useStore.getState().mobilePostsortPreventNavModalHead,
-       )}</item>
-       <item order="14-6" id="mobilePostsortPreventNavModalText">${encodeHTML(
-         useStore.getState().mobilePostsortPreventNavModalText,
-       )}</item>
-       
-        <!-- 15. SURVEY: Additional questions, only displayed if showStep4 == TRUE -->
-        <item order="15-1" id="surveyModalHead">${encodeHTML(
-          useStore.getState().surveyModalHead,
-        )}</item>
-        <item order="15-2" id="surveyModalText">${encodeHTML(
-          useStore.getState().surveyModalText,
-        )}</item>
-        <item order="15-3" id="surveyHeader">${encodeHTML(useStore.getState().surveyHeader)}</item>
-        <item order="15-4" id="surveyPreventNavModalHead">${encodeHTML(
-          useStore.getState().surveyPreventNavModalHead,
-        )}</item>
-        <item order="15-5" id="surveyPreventNavModalText">${encodeHTML(
-          useStore.getState().surveyPreventNavModalText,
-        )}</item>
-
-        <!-- 16. MOBILE SURVEY: Additional questions, only displayed if showStep4 == true -->
-        <item order="16-1" id="mobileSurveyHelpModalHead">${encodeHTML(
-          useStore.getState().mobileSurveyHelpModalHead,
-        )}</item>
-        <item order="16-2" id="mobileSurveyHelpModalText">${encodeHTML(
-          useStore.getState().mobileSurveyHelpModalText,
-        )}</item>
-
-        <!-- 17. SUBMIT -->
-        <item order="17-1" id="btnTransfer">${encodeHTML(useStore.getState().btnTransfer)}</item>
-        <item order="17-2" id="transferHead">${encodeHTML(useStore.getState().transferHead)}</item>
-        <item order="17-3" id="transferTextAbove">${encodeHTML(
-          useStore.getState().transferTextAbove,
-        )}</item>
-        <item order="17-4" id="transferTextBelow">${encodeHTML(
-          useStore.getState().transferTextBelow,
-        )}</item>
-        <item order="17-5" id="transferOkModalHeader">${encodeHTML(
-          useStore.getState().transferOkModalHeader,
-        )}</item>   
-        <item order="17-6" id="transferOkModalText">${encodeHTML(
-          useStore.getState().transferOkModalText,
-        )}</item>
-        <item order="17-7" id="transferFailModalHeader">${encodeHTML(
-          useStore.getState().transferFailModalHeader,
-        )}</item>   
-        <item order="17-8" id="transferFailModalText">${encodeHTML(
-          useStore.getState().transferFailModalText,
-        )}</item>   
-        <item order="17-9" id="fallbackMessage">${encodeHTML(
-          useStore.getState().fallbackMessage || "Fallback Message",
-        )}</item>   
-        <item order="17-10" id="btnDownload">${encodeHTML(
-          useStore.getState().btnDownload || "Download Results",
-        )}</item>   
-        <item order="17-11" id="goodbyeMessage">${encodeHTML(
-          useStore.getState().goodbyeMessage,
-        )}</item>   
-
-        <!-- 18. MOBILE SUBMIT -->
-        <item order="18-1" id="mobileSortTitleBar">${encodeHTML(
-          useStore.getState().mobileSortTitleBar,
-        )}</item>
-
-        <!-- 19. EMAIL -->
-        <item order="19-1" id="checkInternetMessage">${encodeHTML(
-          useStore.getState().checkInternetMessage,
-        )}</item>
-        <item order="19-2" id="unableToConnect">${encodeHTML(
-          useStore.getState().unableToConnect,
-        )}</item>
-        <item order="19-3" id="submitFailMessage2">${encodeHTML(
-          useStore.getState().submitFailMessage2,
-        )}</item>  
-        <item order="19-4" id="clipboardResults">${encodeHTML(
-          useStore.getState().clipboardResults,
-        )}</item>   
-        <item order="19-5" id="copiedText">${encodeHTML(
-          useStore.getState().copiedText,
-        )}</item>  
-        <item order="19-6" id="submitFailMessage">${encodeHTML(
-          useStore.getState().submitFailMessage,
-        )}</item>  
-        <item order="19-7" id="btnTransferEmail">${encodeHTML(useStore.getState().btnTransferEmail)}</item>  
-        <item order="19-8" id="submitFailMessage3">${encodeHTML(
-          useStore.getState().submitFailMessage3,
-        )}</item>  
-        <item order="19-9" id="downloadResultsButtonText">${encodeHTML(
-          useStore.getState().downloadResultsButtonText,
-        )}</item>
-        <item order="19-10" id="emailSubjectText">${encodeHTML(
-          useStore.getState().emailSubjectText,
-        )}</item>
-
-        <!-- 20. LINKING -->
-        <item order="20-1" id="linkedProjectMessage">${encodeHTML(
-          useStore.getState().linkingFallbackMessage,
-        )}</item>   
-         <item order="20-2" id="linkedProjectBtnMessage">${encodeHTML(
-           useStore.getState().linkingBtnText,
-         )}</item>   
-
-        <!-- 21. LOCAL DATA COLLECTION -->  
-        <item order="21-1" id="localHeader">${encodeHTML(useStore.getState().localHeader)}</item>
-        <item order="21-2" id="partIdText">${encodeHTML(useStore.getState().partIdText)}</item>
-        <item order="21-3" id="usercodeText">${encodeHTML(useStore.getState().usercodeText)}</item>
-        <item order="21-4" id="localStartButtonText">${encodeHTML(
-          useStore.getState().localStartButtonText,
-        )}</item>
-        <item order="21-5" id="localDeleteButtonText">${encodeHTML(
-          useStore.getState().localDeleteButtonText,
-        )}</item>
-        <item order="21-6" id="localDownloadButtonText">${encodeHTML(
-          useStore.getState().localDownloadButtonText,
-        )}</item>
-        <item order="21-7" id="storedQsortsHeaderText">${encodeHTML(
-          useStore.getState().storedQsortsHeaderText,
-        )}</item>
-        <item order="21-8" id="localDeleteModalHead">${encodeHTML(
-          useStore.getState().localDeleteModalHead,
-        )}</item>
-        <item order="21-9" id="localDeleteModalText">${encodeHTML(
-          useStore.getState().localDeleteModalText,
-        )}</item>
-        <item order="21-10" id="localParticipantsText">${encodeHTML(
-          useStore.getState().localParticipantsText,
-        )}</item>
-        <item order="21-11" id="localSaveDataButton">${encodeHTML(
-          useStore.getState().localSaveDataButton,
-        )}</item>
-        <item order="21-12" id="localSubmitSuccessModalHeader">${encodeHTML(
-          useStore.getState().localSubmitSuccessModalHeader,
-        )}</item>
-        <item order="21-13" id="localSubmitSuccessModalText">${encodeHTML(
-          useStore.getState().localSubmitSuccessModalText,
-        )}</item>
-        <item order="21-14" id="localSaveBeforeDeleteModalHeader">${encodeHTML(
-          useStore.getState().localSaveBeforeDeleteModalHeader,
-        )}</item>
-        <item order="21-15" id="localSaveBeforeDeleteModalText">${encodeHTML(
-          useStore.getState().localSaveBeforeDeleteModalText,
-        )}</item>
-        <item order="21-16" id="returnToLocalPanelButtonText">${encodeHTML(
-          useStore.getState().returnToLocalPanelButtonText,
-        )}</item>
-
-   </language>`;
-
-  return data;
+type LegacyId = (typeof legacyLanguageIds)[number];
+type LanguageExportState = Partial<Record<LanguageFieldName | LegacyId, string>> & {
+  studyTitle?: string | null;
+  xmlFileVersion?: string | number | null;
+  xmlIterationDate?: string | number | null;
 };
 
-export { generateLanguageXml };
+type ExportEntry = {
+  order: string;
+  id: string;
+  key: LanguageFieldName | LegacyId;
+  // Historical IDs not initialized in the current slice.
+  legacy?: true;
+  // Export additional historical fields only if they were supplied/imported.
+  optional?: true;
+  fallback?: string;
+};
+
+type ExportSection = { heading: string; entries: readonly ExportEntry[] };
+
+// Stable XML order values and on-wire IDs are retained for older KADE versions.
+// The two historical linking IDs intentionally differ from their state keys.
+export const languageExportSections = [
+  { heading: "1. MULTIPLE SCREENS AND FOOTER", entries: [
+    { order: "1-1", id: "btnHelp", key: "btnHelp" },
+    { order: "1-2", id: "fontSizeText", key: "fontSizeText" },
+    { order: "1-3", id: "cardHeightText", key: "cardHeightText" },
+    { order: "1-4", id: "btnNext", key: "btnNext" },
+    { order: "1-5", id: "stepCompletedMessage", key: "stepCompletedMessage" },
+    { order: "1-6", id: "screenOrientationText", key: "screenOrientationText" },
+    { order: "1-7", id: "mobileTextSize", key: "mobileTextSize" },
+    { order: "1-8", id: "mobileViewSize", key: "mobileViewSize" },
+    { order: "1-9", id: "mobileModalButtonCancel", key: "mobileModalButtonCancel" },
+    { order: "1-10", id: "expandViewMessage", key: "expandViewMessage" },
+  ] },
+  { heading: "2. PREVENT MOBILE ACCESS SCREEN", entries: [
+    { order: "2-1", id: "preventMobileTitle", key: "preventMobileTitle" },
+    { order: "2-2", id: "preventMobileMessage", key: "preventMobileMessage" },
+  ] },
+  { heading: "3. CONSENT SCREEN", entries: [
+    { order: "3-1", id: "consentTitleBarText", key: "consentTitleBarText" },
+    { order: "3-2", id: "consentText", key: "consentText" },
+    { order: "3-3", id: "consentHelpModalHead", key: "consentHelpModalHead" },
+    { order: "3-4", id: "consentHelpModalText", key: "consentHelpModalText" },
+    { order: "3-5", id: "btnHelpConsent", key: "btnHelpConsent" },
+    { order: "3-6", id: "btnNextConsent", key: "btnNextConsent" },
+  ] },
+  { heading: "4. ACCESS CONTROL - only displayed if access is restricted", entries: [
+    { order: "4-1", id: "loginWelcomeText", key: "loginWelcomeText" },
+    { order: "4-2", id: "loginHeaderText", key: "loginHeaderText" },
+    { order: "4-3", id: "loginPartIdText", key: "loginPartIdText" },
+    { order: "4-4", id: "accessCodeText", key: "accessCodeText" },
+    { order: "4-5", id: "accessInputText", key: "accessInputText" },
+    { order: "4-6", id: "partIdWarning", key: "partIdWarning" },
+    { order: "4-7", id: "accessCodeWarning", key: "accessCodeWarning" },
+    { order: "4-8", id: "loginSubmitButtonText", key: "loginSubmitButtonText" },
+  ] },
+  { heading: "5. WELCOME (LANDING) SCREEN", entries: [
+    { order: "5-1", id: "landingHead", key: "landingHead" },
+    { order: "5-2", id: "welcomeText", key: "welcomeText" },
+    { order: "5-3", id: "landingHelpModalHead", key: "landingHelpModalHead" },
+    { order: "5-4", id: "landingHelpModalText", key: "landingHelpModalText" },
+    { order: "5-5", id: "btnHelpLanding", key: "btnHelpLanding" },
+    { order: "5-6", id: "btnNextLanding", key: "btnNextLanding" },
+  ] },
+  { heading: "6. MOBILE WELCOME (LANDING) SCREEN", entries: [
+    { order: "6-1", id: "mobileWelcomeText", key: "mobileWelcomeText" },
+    { order: "6-2", id: "mobileWelcomeHelpModalHead", key: "mobileWelcomeHelpModalHead" },
+    { order: "6-3", id: "mobileWelcomeHelpModalText", key: "mobileWelcomeHelpModalText" },
+    { order: "6-4", id: "btnNextMobileWelcome", key: "btnNextMobileWelcome" },
+    { order: "6-5", id: "btnHelpMobileWelcome", key: "btnHelpMobileWelcome" },
+  ] },
+  { heading: "7. PRESORT: rough sorting into three piles", entries: [
+    { order: "7-1", id: "logInFirst", key: "logInFirst" },
+    { order: "7-2", id: "titleBarText", key: "titleBarText" },
+    { order: "7-3", id: "presortAgreement", key: "presortAgreement" },
+    { order: "7-3b", id: "press3", key: "press3" },
+    { order: "7-4", id: "presortNeutral", key: "presortNeutral" },
+    { order: "7-4b", id: "press2", key: "press2" },
+    { order: "7-5", id: "presortDisagreement", key: "presortDisagreement" },
+    { order: "7-5b", id: "press1", key: "press1" },
+    { order: "7-6", id: "presortStatements", key: "presortStatements" },
+    { order: "7-7", id: "presortOnPageInstructions", key: "presortOnPageInstructions" },
+    { order: "7-8", id: "presortModalHead", key: "presortModalHead" },
+    { order: "7-9", id: "presortModalText", key: "presortModalText" },
+    { order: "7-10", id: "presortPreventNavModalHead", key: "presortPreventNavModalHead" },
+    { order: "7-11", id: "presortPreventNavModalText", key: "presortPreventNavModalText" },
+    { order: "7-12", id: "presortFinishedModalHead", key: "presortFinishedModalHead" },
+    { order: "7-13", id: "presortFinishedModalText", key: "presortFinishedModalText" },
+    { order: "7-14", id: "presortImageSortInstructions", key: "presortImageSortInstructions" },
+  ] },
+  { heading: "8. MOBILE PRESORT", entries: [
+    { order: "8-1", id: "mobilePresortHelpModalHead", key: "mobilePresortHelpModalHead" },
+    { order: "8-2", id: "mobilePresortHelpModalText", key: "mobilePresortHelpModalText" },
+    { order: "8-3", id: "mobilePresortConditionsOfInstruction", key: "mobilePresortConditionsOfInstruction" },
+    { order: "8-4", id: "mobilePresortCompletedLabel", key: "mobilePresortCompletedLabel" },
+    { order: "8-5", id: "mobilePresortAssignLeft", key: "mobilePresortAssignLeft" },
+    { order: "8-6", id: "mobilePresortAssignRight", key: "mobilePresortAssignRight" },
+    { order: "8-7", id: "mobilePresortRedoModalHead", key: "mobilePresortRedoModalHead" },
+    { order: "8-8", id: "mobilePresortRedoModalConfirmButton", key: "mobilePresortRedoModalConfirmButton" },
+    { order: "8-9", id: "mobilePresortEvaluationsComplete", key: "mobilePresortEvaluationsComplete" },
+    { order: "8-10", id: "mobilePresortFinishedModalHead", key: "mobilePresortFinishedModalHead" },
+    { order: "8-11", id: "mobilePresortFinishedModalText", key: "mobilePresortFinishedModalText" },
+    { order: "8-12", id: "mobilePresortPreventNavModalHead", key: "mobilePresortPreventNavModalHead" },
+    { order: "8-13", id: "mobilePresortPreventNavModalText", key: "mobilePresortPreventNavModalText" },
+    { order: "8-14", id: "mobilePresortProcessCompleteMessage", key: "mobilePresortProcessCompleteMessage" },
+    { order: "8-15", id: "mobilePresortRedoModalText", key: "mobilePresortRedoModalText" },
+  ] },
+  { heading: "9. THINNING", entries: [
+    { order: "9-1", id: "thinningHelpModalHead", key: "thinningHelpModalHead" },
+    { order: "9-2", id: "thinningHelpModalText", key: "thinningHelpModalText" },
+    { order: "9-3", id: "thinPageTitle", key: "thinPageTitle" },
+    { order: "9-4", id: "thinPageSubmitButton", key: "thinPageSubmitButton" },
+    { order: "9-5", id: "numStatementsToSelect", key: "numStatementsToSelect" },
+    { order: "9-6", id: "currentlySelectedNumber", key: "currentlySelectedNumber" },
+    { order: "9-7", id: "initialInstructionPart1", key: "initialInstructionPart1" },
+    { order: "9-8", id: "initialInstructionPart2", key: "initialInstructionPart2" },
+    { order: "9-9", id: "initialInstructionPart3", key: "initialInstructionPart3" },
+    { order: "9-10", id: "initialInstructionPartNeg1", key: "initialInstructionPartNeg1" },
+    { order: "9-11", id: "initialInstructionPartNeg2", key: "initialInstructionPartNeg2" },
+    { order: "9-12", id: "finalInstructions", key: "finalInstructions" },
+    { order: "9-13", id: "thinningPreventNavModalHead", key: "thinningPreventNavModalHead" },
+    { order: "9-14", id: "thinningPreventNavModalText", key: "thinningPreventNavModalText" },
+    { order: "9-15", id: "thinningConfirmModalHead", key: "thinningConfirmModalHead", legacy: true, optional: true },
+    { order: "9-16", id: "thinningConfirmModalText", key: "thinningConfirmModalText", legacy: true, optional: true },
+    { order: "9-17", id: "agreeMostText", key: "agreeMostText", legacy: true, optional: true },
+    { order: "9-18", id: "agreeLeastText", key: "agreeLeastText", legacy: true, optional: true },
+  ] },
+  { heading: "10. MOBILE THINNING", entries: [
+    { order: "10-1", id: "mobileThinHelpModalHead", key: "mobileThinHelpModalHead" },
+    { order: "10-2", id: "mobileThinHelpModalText", key: "mobileThinHelpModalText" },
+    { order: "10-3", id: "mobileThinConditionsOfInstruction", key: "mobileThinConditionsOfInstruction" },
+    { order: "10-4", id: "mobileThinSelectedText", key: "mobileThinSelectedText" },
+    { order: "10-5", id: "mobileThinSubmitButtonText", key: "mobileThinSubmitButtonText" },
+    { order: "10-6", id: "mobileGuidanceModalRight1Header", key: "mobileGuidanceModalRight1Header" },
+    { order: "10-7", id: "mobileGuidanceModalRight1Text", key: "mobileGuidanceModalRight1Text" },
+    { order: "10-8", id: "mobileGuidanceModalLeft1Header", key: "mobileGuidanceModalLeft1Header" },
+    { order: "10-9", id: "mobileGuidanceModalLeft1Text", key: "mobileGuidanceModalLeft1Text" },
+    { order: "10-10", id: "mobileGuidanceModalRight2Header", key: "mobileGuidanceModalRight2Header" },
+    { order: "10-11", id: "mobileGuidanceModalRight2Text", key: "mobileGuidanceModalRight2Text" },
+    { order: "10-12", id: "mobileGuidanceModalLeft2Header", key: "mobileGuidanceModalLeft2Header" },
+    { order: "10-13", id: "mobileGuidanceModalLeft2Text", key: "mobileGuidanceModalLeft2Text" },
+    { order: "10-14", id: "mobileThinScrollBottomModalHead", key: "mobileThinScrollBottomModalHead" },
+    { order: "10-15", id: "mobileThinScrollBottomModalText", key: "mobileThinScrollBottomModalText" },
+    { order: "10-16", id: "moveTopMobileHead", key: "moveTopMobileHead" },
+    { order: "10-17", id: "moveAllTopMobileText", key: "moveAllTopMobileText" },
+    { order: "10-18", id: "moveTopMobileButtonOK", key: "moveTopMobileButtonOK" },
+    { order: "10-19", id: "mobileThinPreventNavModalHead", key: "mobileThinPreventNavModalHead" },
+    { order: "10-20", id: "mobileThinPreventNavModalText", key: "mobileThinPreventNavModalText" },
+    { order: "10-21", id: "mobileThinProcessCompleteMessage", key: "mobileThinProcessCompleteMessage" },
+    { order: "10-22", id: "moveTopMobileText", key: "moveTopMobileText" },
+  ] },
+  { heading: "11. SORT", entries: [
+    { order: "11-1", id: "sortHelpModalHead", key: "sortHelpModalHead" },
+    { order: "11-2", id: "sortHelpModalText", key: "sortHelpModalText" },
+    { order: "11-3", id: "sortAgreement", key: "sortAgreement" },
+    { order: "11-4", id: "sortDisagreement", key: "sortDisagreement" },
+    { order: "11-5", id: "condOfInst", key: "condOfInst" },
+    { order: "11-6", id: "sortOverloadedColumnModalHead", key: "sortOverloadedColumnModalHead" },
+    { order: "11-7", id: "sortOverloadedColumnModalText", key: "sortOverloadedColumnModalText" },
+    { order: "11-8", id: "sortingCompleteModalHead", key: "sortingCompleteModalHead", legacy: true, optional: true },
+    { order: "11-9", id: "sortingCompleteModalText", key: "sortingCompleteModalText", legacy: true, optional: true },
+    { order: "11-10", id: "sortPreventNavModalHead", key: "sortPreventNavModalHead", legacy: true, optional: true },
+    { order: "11-11", id: "sortPreventNavModalText", key: "sortPreventNavModalText", legacy: true, optional: true },
+  ] },
+  { heading: "12. MOBILE SORT", entries: [
+    { order: "12-1", id: "mobileSortHelpModalHead", key: "mobileSortHelpModalHead" },
+    { order: "12-2", id: "mobileSortHelpModalText", key: "mobileSortHelpModalText" },
+    { order: "12-3", id: "mobileSortConditionsOfInstruction", key: "mobileSortConditionsOfInstruction" },
+    { order: "12-4", id: "mobileSortScrollBottomModalHead", key: "mobileSortScrollBottomModalHead" },
+    { order: "12-5", id: "mobileSortScrollBottomModalText", key: "mobileSortScrollBottomModalText" },
+    { order: "12-6", id: "mobileSortSwapModalHead", key: "mobileSortSwapModalHead" },
+    { order: "12-7", id: "mobileSortSwapModalConfirmButton", key: "mobileSortSwapModalConfirmButton" },
+    { order: "12-8", id: "mobileSortSwapModalSuccessMessage", key: "mobileSortSwapModalSuccessMessage" },
+    { order: "12-9", id: "mobileSortSwapModalText", key: "mobileSortSwapModalText" },
+  ] },
+  { heading: "13. POSTSORT: comments - only displayed if showStep3 = TRUE in config.xml", entries: [
+    { order: "13-1", id: "postsortModalHead", key: "postsortModalHead" },
+    { order: "13-2", id: "postsortModalText", key: "postsortModalText" },
+    { order: "13-3", id: "postsortHeader", key: "postsortHeader" },
+    { order: "13-4", id: "postsortInstructions", key: "postsortInstructions" },
+    { order: "13-5", id: "placeholder", key: "placeholder" },
+    { order: "13-6", id: "postsortPlacedOn", key: "postsortPlacedOn" },
+    { order: "13-7", id: "postsortAgreement", key: "postsortAgreement" },
+    { order: "13-8", id: "postsortDisagreement", key: "postsortDisagreement" },
+    { order: "13-9", id: "postsortBackButtonText", key: "postsortBackButtonText" },
+    { order: "13-10", id: "postsortPreventNavModalHead", key: "postsortPreventNavModalHead" },
+    { order: "13-11", id: "postsortPreventNavModalText", key: "postsortPreventNavModalText" },
+  ] },
+  { heading: "14. MOBILE POSTSORT: comments - only displayed if showStep3 = TRUE in config.xml", entries: [
+    { order: "14-1", id: "mobilePostsortHelpModalHead", key: "mobilePostsortHelpModalHead" },
+    { order: "14-2", id: "mobilePostsortHelpModalText", key: "mobilePostsortHelpModalText" },
+    { order: "14-3", id: "mobilePostsortSortbarText", key: "mobilePostsortSortbarText" },
+    { order: "14-4", id: "mobilePostsortPlaceholder", key: "mobilePostsortPlaceholder" },
+    { order: "14-5", id: "mobilePostsortPreventNavModalHead", key: "mobilePostsortPreventNavModalHead" },
+    { order: "14-6", id: "mobilePostsortPreventNavModalText", key: "mobilePostsortPreventNavModalText" },
+  ] },
+  { heading: "15. SURVEY: Additional questions, only displayed if showStep4 == TRUE", entries: [
+    { order: "15-1", id: "surveyModalHead", key: "surveyModalHead" },
+    { order: "15-2", id: "surveyModalText", key: "surveyModalText" },
+    { order: "15-3", id: "surveyHeader", key: "surveyHeader" },
+    { order: "15-4", id: "surveyPreventNavModalHead", key: "surveyPreventNavModalHead" },
+    { order: "15-5", id: "surveyPreventNavModalText", key: "surveyPreventNavModalText" },
+  ] },
+  { heading: "16. MOBILE SURVEY: Additional questions, only displayed if showStep4 == true", entries: [
+    { order: "16-1", id: "mobileSurveyHelpModalHead", key: "mobileSurveyHelpModalHead" },
+    { order: "16-2", id: "mobileSurveyHelpModalText", key: "mobileSurveyHelpModalText" },
+  ] },
+  { heading: "17. SUBMIT", entries: [
+    { order: "17-1", id: "btnTransfer", key: "btnTransfer" },
+    { order: "17-2", id: "transferHead", key: "transferHead" },
+    { order: "17-3", id: "transferTextAbove", key: "transferTextAbove" },
+    { order: "17-4", id: "transferTextBelow", key: "transferTextBelow" },
+    { order: "17-5", id: "transferOkModalHeader", key: "transferOkModalHeader", legacy: true },
+    { order: "17-6", id: "transferOkModalText", key: "transferOkModalText", legacy: true },
+    { order: "17-7", id: "transferFailModalHeader", key: "transferFailModalHeader", legacy: true },
+    { order: "17-8", id: "transferFailModalText", key: "transferFailModalText", legacy: true },
+    { order: "17-9", id: "fallbackMessage", key: "fallbackMessage", legacy: true, fallback: "Fallback Message" },
+    { order: "17-10", id: "btnDownload", key: "btnDownload", legacy: true, fallback: "Download Results" },
+    { order: "17-11", id: "goodbyeMessage", key: "goodbyeMessage" },
+    { order: "17-12", id: "fallbackMessage1", key: "fallbackMessage1" },
+    { order: "17-13", id: "fallbackMessage2", key: "fallbackMessage2" },
+  ] },
+  { heading: "18. MOBILE SUBMIT", entries: [
+    { order: "18-1", id: "mobileSortTitleBar", key: "mobileSortTitleBar" },
+  ] },
+  { heading: "19. EMAIL", entries: [
+    { order: "19-1", id: "checkInternetMessage", key: "checkInternetMessage" },
+    { order: "19-2", id: "unableToConnect", key: "unableToConnect" },
+    { order: "19-3", id: "submitFailMessage2", key: "submitFailMessage2" },
+    { order: "19-4", id: "clipboardResults", key: "clipboardResults" },
+    { order: "19-5", id: "copiedText", key: "copiedText" },
+    { order: "19-6", id: "submitFailMessage", key: "submitFailMessage" },
+    { order: "19-7", id: "btnTransferEmail", key: "btnTransferEmail" },
+    { order: "19-8", id: "submitFailMessage3", key: "submitFailMessage3" },
+    { order: "19-9", id: "downloadResultsButtonText", key: "downloadResultsButtonText" },
+    { order: "19-10", id: "emailSubjectText", key: "emailSubjectText" },
+    { order: "19-11", id: "defaultEmailClientFail", key: "defaultEmailClientFail" },
+    { order: "19-12", id: "clipboardEmail", key: "clipboardEmail" },
+    { order: "19-13", id: "emailBodyMessage", key: "emailBodyMessage" },
+    { order: "19-14", id: "copyFailMessage", key: "copyFailMessage", legacy: true, optional: true },
+  ] },
+  { heading: "20. LINKING", entries: [
+    { order: "20-1", id: "linkedProjectMessage", key: "linkingFallbackMessage" },
+    { order: "20-2", id: "linkedProjectBtnMessage", key: "linkingBtnText" },
+  ] },
+  { heading: "21. LOCAL DATA COLLECTION", entries: [
+    { order: "21-1", id: "localHeader", key: "localHeader" },
+    { order: "21-2", id: "partIdText", key: "partIdText" },
+    { order: "21-3", id: "usercodeText", key: "usercodeText" },
+    { order: "21-4", id: "localStartButtonText", key: "localStartButtonText" },
+    { order: "21-5", id: "localDeleteButtonText", key: "localDeleteButtonText" },
+    { order: "21-6", id: "localDownloadButtonText", key: "localDownloadButtonText" },
+    { order: "21-7", id: "storedQsortsHeaderText", key: "storedQsortsHeaderText" },
+    { order: "21-8", id: "localDeleteModalHead", key: "localDeleteModalHead" },
+    { order: "21-9", id: "localDeleteModalText", key: "localDeleteModalText" },
+    { order: "21-10", id: "localParticipantsText", key: "localParticipantsText" },
+    { order: "21-11", id: "localSaveDataButton", key: "localSaveDataButton" },
+    { order: "21-12", id: "localSubmitSuccessModalHeader", key: "localSubmitSuccessModalHeader" },
+    { order: "21-13", id: "localSubmitSuccessModalText", key: "localSubmitSuccessModalText" },
+    { order: "21-14", id: "localSaveBeforeDeleteModalHeader", key: "localSaveBeforeDeleteModalHeader" },
+    { order: "21-15", id: "localSaveBeforeDeleteModalText", key: "localSaveBeforeDeleteModalText" },
+    { order: "21-16", id: "returnToLocalPanelButtonText", key: "returnToLocalPanelButtonText" },
+  ] },
+ ] as const satisfies readonly ExportSection[];
+
+function getCurrentTimestamp(now: Date): string {
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  // Preserve the existing KADE local timestamp format.
+  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}@${now.getHours()}:${minutes}`;
+}
+
+export class LanguageExportError extends Error {
+  constructor(public readonly fieldId: string, message: string) {
+    super(message);
+    this.name = "LanguageExportError";
+  }
+}
+
+function encodeMetadata(value: string | number, id: string): string {
+  try {
+    return escapeXmlText(assertXmlText(String(value)));
+  } catch {
+    throw new LanguageExportError(id, "Metadata contains a character that XML 1.0 cannot represent.");
+  }
+}
+
+function encodeLanguageValue(value: string, id: string): string {
+  try {
+    assertXmlText(value);
+  } catch {
+    throw new LanguageExportError(id, "Language text contains a character that XML 1.0 cannot represent.");
+  }
+  // The legacy markup convention is not reversible for every literal brace
+  // sequence. Reject ambiguous text rather than silently exporting altered text.
+  const markers = value.replace(/</g, "{{{").replace(/>/g, "}}}");
+  if (markers.replace(/{{{/g, "<").replace(/}}}/g, ">") !== value) {
+    throw new LanguageExportError(id, "This text contains braces that conflict with KADE's legacy HTML encoding.");
+  }
+  // A numeric CR reference prevents XML parsers from normalizing CR to LF.
+  return encodeHTML(value).replace(/\r/g, "&#13;");
+}
+
+/** Pure serialization for one coherent Zustand snapshot (also testable in Node). */
+export function serializeLanguageXml(state: LanguageExportState, now = new Date()): string {
+  const version = encodeMetadata(state.xmlFileVersion ?? "", "languageFileVersion");
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<language version="${version}" htmlParse="true">`,
+    "",
+    "    <!-- 0. FILE INFORMATION -->",
+    `    <info order="0-1" id="languageFileVersion">${version}</info>`,
+    `    <info order="0-2" id="iterationDate">${encodeMetadata(state.xmlIterationDate ?? "", "iterationDate")}</info>`,
+    `    <info order="0-3" id="studyTitle">${encodeMetadata(state.studyTitle ?? "my Q study", "studyTitle")}</info>`,
+    `    <info order="0-4" id="creationDate">${getCurrentTimestamp(now)}</info>`,
+  ];
+
+  for (const section of languageExportSections as readonly ExportSection[]) {
+    lines.push("", `    <!-- ${section.heading} -->`);
+    for (const entry of section.entries) {
+      const value = state[entry.key];
+      if (entry.optional && value == null) continue;
+      // Existing canonical text is preferred; empty strings remain empty.
+      // Legacy entries that predate the schema retain their original fallbacks.
+      const fallback = entry.legacy ? entry.fallback ?? "" :
+        englishLanguageDefaults[entry.key as LanguageFieldName];
+      const text = value ?? fallback;
+      if (typeof text !== "string") {
+        throw new LanguageExportError(entry.id, "Language text must be a string.");
+      }
+      lines.push(`    <item order="${entry.order}" id="${entry.id}">${encodeLanguageValue(text, entry.id)}</item>`);
+    }
+  }
+  lines.push("", "</language>", "");
+  return lines.join("\n");
+}
+
+export function generateLanguageXml(): string {
+  return serializeLanguageXml(useStore.getState());
+}

@@ -1,3 +1,4 @@
+import { languageTextUpdates } from "../../globalState/createLanguageXmlSlice";
 import defObject from "./textareaDefaultObject";
 import defObject_JA from "./textAreaDefaultObject_JA";
 import defObject_DE from "./textAreaDefaultObject_DE";
@@ -28,11 +29,11 @@ const defaultFactories: Record<string, () => Record<string, unknown>> = {
 const showSectionDefaults = (section: string) => {
   let locale = "en";
   try {
-    locale = (localStorage.getItem("i18nextLng") || "en").toLowerCase();
+    locale = (localStorage.getItem("i18nextLng") || "en").trim().toLowerCase().replace(/_/g, "-");
   } catch (error) {
     console.warn("Unable to read the interface language; using English.", error);
   }
-  const language = locale.startsWith("zh-")
+  const language = (locale === "zh" || locale.startsWith("zh-"))
     ? (/^zh-(hant|tw|hk|mo)(-|$)/.test(locale) ? "zh-hant" : "zh-hans")
     : locale.split("-")[0];
   const factory = Object.prototype.hasOwnProperty.call(defaultFactories, language)
@@ -45,13 +46,15 @@ const showSectionDefaults = (section: string) => {
     const updates: Record<string, string> = {};
     for (const item of array) {
       const value = defObj[item];
-      // Do not erase a field if its translation is absent.
       if (typeof value !== "string") continue;
-      updates[item] = value;
-      try {
-        localStorage.setItem(item, value);
-      } catch (error) {
-        console.warn("Unable to persist default text for " + item, error);
+      const changes = languageTextUpdates(item, value);
+      Object.assign(updates, changes);
+      for (const [name, text] of Object.entries(changes)) {
+        try {
+          localStorage.setItem(name, text);
+        } catch (error) {
+          console.warn("Unable to persist default text for " + name, error);
+        }
       }
     }
     if (Object.keys(updates).length) useStore.setState(updates);
@@ -127,7 +130,13 @@ const showSectionDefaults = (section: string) => {
 
   // section 5
   if (section === "mobileWelcomeDef") {
-    selectorArray = ["mobileWelcomeText"];
+    selectorArray = [
+      "mobileWelcomeText",
+      "mobileWelcomeHelpModalHead",
+      "mobileWelcomeHelpModalText",
+      "btnNextMobileWelcome",
+      "btnHelpMobileWelcome",
+    ];
 
     setDefaults(selectorArray);
   }
@@ -137,21 +146,21 @@ const showSectionDefaults = (section: string) => {
     selectorArray = [
       "logInFirst",
       "titleBarText",
-      "presortStatements",
       "presortAgreement",
+      "press3",
       "presortNeutral",
+      "press2",
       "presortDisagreement",
-      "presortImageSortInstructions",
+      "press1",
+      "presortStatements",
+      "presortOnPageInstructions",
       "presortModalHead",
       "presortModalText",
       "presortPreventNavModalHead",
       "presortPreventNavModalText",
       "presortFinishedModalHead",
       "presortFinishedModalText",
-      "presortOnPageInstructions",
-      "press1",
-      "press2",
-      "press3",
+      "presortImageSortInstructions",
     ];
 
     setDefaults(selectorArray);
@@ -183,24 +192,20 @@ const showSectionDefaults = (section: string) => {
   // section 8
   if (section === "refineDef") {
     selectorArray = [
-      "initialInstructionPartNeg1",
-      "initialInstructionPartNeg2",
-      "currentlySelectedNumber",
-      "numStatementsToSelect",
-      "thinPageSubmitButton",
-      "thinPageTitle",
       "thinningHelpModalHead",
       "thinningHelpModalText",
-      "thinningPreventNavModalHead",
-      "thinningPreventNavModalText",
-      "thinningConfirmModalHead",
-      "thinningConfirmModalText",
+      "thinPageTitle",
+      "thinPageSubmitButton",
+      "numStatementsToSelect",
+      "currentlySelectedNumber",
       "initialInstructionPart1",
       "initialInstructionPart2",
       "initialInstructionPart3",
-      "agreeMostText",
-      "agreeLeastText",
+      "initialInstructionPartNeg1",
+      "initialInstructionPartNeg2",
       "finalInstructions",
+      "thinningPreventNavModalHead",
+      "thinningPreventNavModalText",
     ];
 
     setDefaults(selectorArray);
@@ -209,29 +214,28 @@ const showSectionDefaults = (section: string) => {
   // section 9
   if (section === "mobileRefineDef") {
     selectorArray = [
-      "moveTopMobileHead",
-      "moveTopMobileText",
-      "moveAllTopMobileText",
-      "moveTopMobileButtonOK",
-      "mobileModalButtonCancel",
-      "mobileThinConditionsOfInstruction",
-      "mobileThinSubmitButtonText",
-      "mobileThinSelectedText",
       "mobileThinHelpModalHead",
       "mobileThinHelpModalText",
-      "mobileThinPreventNavModalHead",
-      "mobileThinPreventNavModalText",
-      "mobileThinProcessCompleteMessage",
+      "mobileThinConditionsOfInstruction",
+      "mobileThinSelectedText",
+      "mobileThinSubmitButtonText",
       "mobileGuidanceModalRight1Header",
       "mobileGuidanceModalRight1Text",
-      "mobileGuidanceModalRight2Header",
-      "mobileGuidanceModalRight2Text",
       "mobileGuidanceModalLeft1Header",
       "mobileGuidanceModalLeft1Text",
+      "mobileGuidanceModalRight2Header",
+      "mobileGuidanceModalRight2Text",
       "mobileGuidanceModalLeft2Header",
       "mobileGuidanceModalLeft2Text",
       "mobileThinScrollBottomModalHead",
       "mobileThinScrollBottomModalText",
+      "moveTopMobileHead",
+      "moveAllTopMobileText",
+      "moveTopMobileButtonOK",
+      "mobileThinPreventNavModalHead",
+      "mobileThinPreventNavModalText",
+      "mobileThinProcessCompleteMessage",
+      "moveTopMobileText",
     ];
 
     setDefaults(selectorArray);
@@ -245,10 +249,6 @@ const showSectionDefaults = (section: string) => {
       "sortAgreement",
       "sortDisagreement",
       "condOfInst",
-      "sortingCompleteModalHead",
-      "sortingCompleteModalText",
-      "sortPreventNavModalHead",
-      "sortPreventNavModalText",
       "sortOverloadedColumnModalHead",
       "sortOverloadedColumnModalText",
     ];
@@ -259,15 +259,15 @@ const showSectionDefaults = (section: string) => {
   // section 11
   if (section === "mobileSortDef") {
     selectorArray = [
-      "mobileSortSwapModalHead",
-      "mobileSortSwapModalText",
-      "mobileSortSwapModalConfirmButton",
-      "mobileSortConditionsOfInstruction",
       "mobileSortHelpModalHead",
       "mobileSortHelpModalText",
+      "mobileSortConditionsOfInstruction",
       "mobileSortScrollBottomModalHead",
       "mobileSortScrollBottomModalText",
+      "mobileSortSwapModalHead",
+      "mobileSortSwapModalConfirmButton",
       "mobileSortSwapModalSuccessMessage",
+      "mobileSortSwapModalText",
     ];
 
     setDefaults(selectorArray);
@@ -309,9 +309,9 @@ const showSectionDefaults = (section: string) => {
   // section 14
   if (section === "surveyDef") {
     selectorArray = [
-      "surveyHeader",
       "surveyModalHead",
       "surveyModalText",
+      "surveyHeader",
       "surveyPreventNavModalHead",
       "surveyPreventNavModalText",
     ];
@@ -329,15 +329,13 @@ const showSectionDefaults = (section: string) => {
   // section 16
   if (section === "submitDef") {
     selectorArray = [
-      "btnTransfer",
       "transferHead",
       "transferTextAbove",
+      "btnTransfer",
       "transferTextBelow",
-      "transferOkModalHeader",
-      "transferOkModalText",
-      "transferFailModalHeader",
-      "transferFailModalText",
       "goodbyeMessage",
+      "fallbackMessage1",
+      "fallbackMessage2",
     ];
 
     setDefaults(selectorArray);
@@ -363,6 +361,9 @@ const showSectionDefaults = (section: string) => {
       "submitFailMessage3",
       "downloadResultsButtonText",
       "emailSubjectText",
+      "defaultEmailClientFail",
+      "clipboardEmail",
+      "emailBodyMessage",
     ];
 
     setDefaults(selectorArray);
@@ -378,18 +379,18 @@ const showSectionDefaults = (section: string) => {
   // section 20
   if (section === "localDef") {
     selectorArray = [
-      "LocalHeader",
-      "PartIdText",
-      "UsercodeText",
-      "LocalStartButtonText",
-      "LocalDeleteButtonText",
-      "LocalDownloadButtonText",
-      "StoredQsortsHeaderText",
-      "LocalDeleteModalHead",
-      "LocalDeleteModalText",
-      "LocalParticipantsText",
-      "LocalSaveBeforeDeleteModalHeader",
-      "LocalSaveBeforeDeleteModalText",
+      "localHeader",
+      "partIdText",
+      "usercodeText",
+      "localStartButtonText",
+      "localDeleteButtonText",
+      "localDownloadButtonText",
+      "storedQsortsHeaderText",
+      "localDeleteModalHead",
+      "localDeleteModalText",
+      "localParticipantsText",
+      "localSaveBeforeDeleteModalHeader",
+      "localSaveBeforeDeleteModalText",
     ];
 
     setDefaults(selectorArray);
@@ -398,10 +399,10 @@ const showSectionDefaults = (section: string) => {
   // section 21
   if (section === "localSubmitDef") {
     selectorArray = [
-      "LocalSaveDataButton",
-      "LocalSubmitSuccessModalHeader",
-      "LocalSubmitSuccessModalText",
-      "ReturnToLocalPanelButtonText",
+      "localSaveDataButton",
+      "localSubmitSuccessModalHeader",
+      "localSubmitSuccessModalText",
+      "returnToLocalPanelButtonText",
     ];
 
     setDefaults(selectorArray);

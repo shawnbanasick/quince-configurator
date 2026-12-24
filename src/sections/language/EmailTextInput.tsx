@@ -18,6 +18,9 @@ const fields = [
   { name: "submitFailMessage3", labelKey: "submitFailMessage3" },
   { name: "downloadResultsButtonText", labelKey: "downloadResultsButtonText" },
   { name: "emailSubjectText", labelKey: "emailSubjectText" },
+  { name: "defaultEmailClientFail", labelKey: "defaultEmailClientFail", labelFallback: "Email Client Instructions", height: 150 },
+  { name: "clipboardEmail", labelKey: "clipboardEmail", labelFallback: "Copy Email Address Button" },
+  { name: "emailBodyMessage", labelKey: "emailBodyMessage", labelFallback: "Email Body Message", height: 80 },
 ] satisfies readonly LanguageField[];
 
 const EmailTextInput = () => (
