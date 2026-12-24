@@ -1,92 +1,93 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-interface UserTextInputProps {
+interface UserNumInputProps {
   classNameNum: string;
   classNameLabel: string;
-  highlight: boolean;
   upperLimit: number;
   lowerLimit: number;
   step: number;
   label: string;
-  disabled: boolean;
-  placeholder: string;
+  disabled?: boolean;
+  placeholder?: string;
   name: string;
-  value: string;
-  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  value: number | string;
+  onChange: (value: string) => void;
 }
 
-// const clone = require("rfdc")();
-
-const UserNumInput: React.FC<UserTextInputProps> = ({
+const UserNumInput: React.FC<UserNumInputProps> = ({
   classNameNum,
   classNameLabel,
-  // highlight,
   upperLimit,
   lowerLimit,
   step,
   label,
-  disabled,
-  placeholder,
+  disabled = false,
+  placeholder = "",
   name,
   value,
   onChange,
 }) => {
   const { t } = useTranslation();
-
-  // const [value, setValue] = useState(props.value);
+  const [draft, setDraft] = useState(String(value));
   const [showWarning, setShowWarning] = useState(false);
 
-  const handleChange = (e) => {
-    let value = e.target.value;
+  // Stay in sync if the store changes elsewhere (e.g. loading a config).
+  useEffect(() => setDraft(String(value)), [value]);
 
-    if (isNaN(value)) {
-      return null;
-    }
+  const inRange = (n: number) => n >= lowerLimit && n <= upperLimit;
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setDraft(raw);
     setShowWarning(false);
-    const upperLimitValue = upperLimit + step;
-    const lowerLimitValue = lowerLimit - step;
-
-    // limit according to props boundaries
-    if (value <= lowerLimitValue || value >= upperLimitValue) {
-      if (value < lowerLimit) {
-        value = lowerLimit;
-      }
-      if (value > upperLimit) {
-        value = upperLimit;
-      }
-      onChange(value); // setValue(value);
-      // appState[]
-      setShowWarning(true);
-    } else {
-      onChange(value); // setValue(value);
+    if (raw !== "" && inRange(Number(raw))) {
+      onChange(raw);
     }
-
-    onChange(value); // setValue(value);
   };
 
-  const warningMessage = `${t("lowerLimit")}: ${lowerLimit}, ${t("upperLimit")}: ${upperLimit}`;
+  // Clamp only once the user has finished typing.
+  const handleBlur = () => {
+    if (draft === "") {
+      setDraft(String(value));
+      return;
+    }
+    const n = Number(draft);
+    const next = String(Math.min(upperLimit, Math.max(lowerLimit, n)));
+    if (!inRange(n)) {
+      setShowWarning(true);
+    }
+    setDraft(next);
+    if (next !== String(value)) {
+      onChange(next);
+    }
+  };
 
   return (
     <div className="flex items-center w-[70vw]">
       <label htmlFor={name} className={classNameLabel}>
-        {`${label} `}
+        {label}
       </label>
       <input
+        id={name}
+        name={name}
         className={classNameNum}
         type="number"
-        tabIndex={0}
+        min={lowerLimit}
+        max={upperLimit}
+        step={step}
         disabled={disabled}
         placeholder={placeholder}
-        name={name}
-        step={step}
-        max={upperLimit}
-        min={lowerLimit}
-        value={value}
+        value={draft}
         onChange={handleChange}
+        onBlur={handleBlur}
+        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
       />
-      {showWarning ? <div>{warningMessage}</div> : null}
+      {showWarning && (
+        <div role="alert" className="ml-3">
+          {`${t("lowerLimit")}: ${lowerLimit}, ${t("upperLimit")}: ${upperLimit}`}
+        </div>
+      )}
     </div>
   );
 };
