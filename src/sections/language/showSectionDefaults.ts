@@ -1,5 +1,3 @@
-// @ts-ignore
-// import appState from "../../GlobalState/appState";
 import defObject from "./textareaDefaultObject";
 import defObject_JA from "./textAreaDefaultObject_JA";
 import defObject_DE from "./textAreaDefaultObject_DE";
@@ -11,59 +9,52 @@ import defObject_NL from "./textAreaDefaultObject_NL";
 import defObject_PT from "./textAreaDefaultObject_PT";
 import defObject_zhHans from "./textAreaDefaultObject_zhHans";
 import defObject_zhHant from "./textAreaDefaultObject_zhHant";
-import { useStore } from "../../GlobalState/useStore";
+import { useStore } from "../../globalState/useStore";
 
-const showSectionDefaults = (section) => {
-  let currentLang: string = localStorage.getItem("i18nextLng") || '""';
+const defaultFactories: Record<string, () => Record<string, unknown>> = {
+  en: defObject,
+  ja: defObject_JA,
+  de: defObject_DE,
+  es: defObject_ES,
+  fr: defObject_FR,
+  it: defObject_IT,
+  ko: defObject_KO,
+  nl: defObject_NL,
+  pt: defObject_PT,
+  "zh-hans": defObject_zhHans,
+  "zh-hant": defObject_zhHant,
+};
 
-  let defObj;
-  if (currentLang === "ja") {
-    defObj = defObject_JA();
+const showSectionDefaults = (section: string) => {
+  let locale = "en";
+  try {
+    locale = (localStorage.getItem("i18nextLng") || "en").toLowerCase();
+  } catch (error) {
+    console.warn("Unable to read the interface language; using English.", error);
   }
-  if (currentLang === "en-US") {
-    console.log("showSectionDefaults: currentLang is en-US");
-    defObj = { ...defObject() };
-  }
-  if (currentLang === "en") {
-    console.log("showSectionDefaults: currentLang is en");
-    defObj = { ...defObject() };
-  }
-  if (currentLang === "de") {
-    defObj = defObject_DE();
-  }
-  if (currentLang === "es") {
-    defObj = defObject_ES();
-  }
-  if (currentLang === "fr") {
-    defObj = defObject_FR();
-  }
-  if (currentLang === "it") {
-    defObj = defObject_IT();
-  }
-  if (currentLang === "ko") {
-    defObj = defObject_KO();
-  }
-  if (currentLang === "nl") {
-    defObj = defObject_NL();
-  }
-  if (currentLang === "pt") {
-    defObj = defObject_PT();
-  }
-  if (currentLang === "zh-Hans") {
-    defObj = defObject_zhHans();
-  }
-  if (currentLang === "zh-Hant") {
-    defObj = defObject_zhHant();
-  }
-
+  const language = locale.startsWith("zh-")
+    ? (/^zh-(hant|tw|hk|mo)(-|$)/.test(locale) ? "zh-hant" : "zh-hans")
+    : locale.split("-")[0];
+  const factory = Object.prototype.hasOwnProperty.call(defaultFactories, language)
+    ? defaultFactories[language]
+    : defObject;
+  const defObj = factory();
   let selectorArray: string[] = [];
 
-  const setDefaults = (array) => {
-    array.forEach((item) => {
-      localStorage.setItem(item, defObj?.[item]);
-      useStore.setState((state) => ({ ...state, [item]: defObj?.[item] }));
-      //   appState[item] = defObj[item];
-    });
+  const setDefaults = (array: readonly string[]) => {
+    const updates: Record<string, string> = {};
+    for (const item of array) {
+      const value = defObj[item];
+      // Do not erase a field if its translation is absent.
+      if (typeof value !== "string") continue;
+      updates[item] = value;
+      try {
+        localStorage.setItem(item, value);
+      } catch (error) {
+        console.warn("Unable to persist default text for " + item, error);
+      }
+    }
+    if (Object.keys(updates).length) useStore.setState(updates);
   };
 
   // section 1
@@ -80,12 +71,6 @@ const showSectionDefaults = (section) => {
       "mobileModalButtonCancel",
       "expandViewMessage",
     ];
-
-    setDefaults(selectorArray);
-  }
-
-  if (section === "mobilePreventDef") {
-    selectorArray = ["preventMobileTitle", "preventMobileMessage"];
 
     setDefaults(selectorArray);
   }

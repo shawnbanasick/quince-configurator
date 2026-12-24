@@ -262,9 +262,12 @@ const languageDefaults = {
   returnToLocalPanelButtonText: "Return to Control Panel",
 };
 
+export type LanguageFieldName = keyof typeof languageDefaults;
+
 // These IDs occur in existing exported language XML files, but some no
 // longer have defaults in this slice. Never accept arbitrary global store keys.
 const legacyLanguageIds = [
+  "stepCompleted",
   "transferOkModalHeader",
   "transferOkModalText",
   "transferFailModalHeader",
@@ -285,6 +288,7 @@ const supportedLanguageIds = new Set<string>([
 // Keep old and new consumers compatible. If a file specifies both names,
 // the current name takes precedence.
 const languageAliases = [
+  ["stepCompleted", "stepCompletedMessage"],
   ["mobilethinSelectedText", "mobileThinSelectedText"],
   ["linkedProjectMessage", "linkingFallbackMessage"],
   ["linkedProjectBtnMessage", "linkingBtnText"],
@@ -484,7 +488,7 @@ const createLangXmlSlice = (set) => ({
     set(() => ({ btnNext: value }));
   },
   setStepCompleted: (value) => {
-    set(() => ({ stepCompleted: value }));
+    set(() => ({ stepCompletedMessage: value, stepCompleted: value }));
   },
   setLoginFirst: (value) => {
     set(() => ({ logInFirst: value }));

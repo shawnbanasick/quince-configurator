@@ -1,13 +1,19 @@
 import { useStore } from "../../globalState/useStore.js";
 
-const clearSection = (array) => {
-  array.forEach((item) => {
-    localStorage.setItem(item, "");
-    useStore.setState((state) => ({ ...state, [item]: "" }));
-  });
+const clearFields = (fields: readonly string[]) => {
+  const updates: Record<string, string> = {};
+  for (const item of fields) {
+    updates[item] = "";
+    try {
+      localStorage.setItem(item, "");
+    } catch (error) {
+      console.warn("Unable to persist cleared text for " + item, error);
+    }
+  }
+  if (Object.keys(updates).length) useStore.setState(updates);
 };
 
-const showSectionDefaults = (section) => {
+const clearSection = (section: string) => {
   let selectorArray: string[] = [];
 
   // section 1
@@ -26,14 +32,14 @@ const showSectionDefaults = (section) => {
       "expandViewMessage",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 2
   if (section === "mobilePreventClear") {
     selectorArray = ["preventMobileTitle", "preventMobileMessage"];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 2
@@ -47,7 +53,7 @@ const showSectionDefaults = (section) => {
       "btnHelpConsent",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 3
@@ -63,7 +69,7 @@ const showSectionDefaults = (section) => {
       "loginSubmitButtonText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 4
@@ -77,14 +83,14 @@ const showSectionDefaults = (section) => {
       "btnHelpLanding",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 5
   if (section === "mobileWelcomeClear") {
     selectorArray = ["mobileWelcomeText"];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 6
@@ -109,7 +115,7 @@ const showSectionDefaults = (section) => {
       "press3",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 7
@@ -132,7 +138,7 @@ const showSectionDefaults = (section) => {
       "mobilePresortProcessCompleteMessage",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 8
@@ -158,7 +164,7 @@ const showSectionDefaults = (section) => {
       "finalInstructions",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 9
@@ -189,7 +195,7 @@ const showSectionDefaults = (section) => {
       "mobileThinScrollBottomModalText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 10
@@ -208,7 +214,7 @@ const showSectionDefaults = (section) => {
       "sortOverloadedColumnModalText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 11
@@ -225,7 +231,7 @@ const showSectionDefaults = (section) => {
       "mobileSortSwapModalSuccessMessage",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 12
@@ -244,7 +250,7 @@ const showSectionDefaults = (section) => {
       "postsortBackButtonText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 13
@@ -258,7 +264,7 @@ const showSectionDefaults = (section) => {
       "mobilePostsortHelpModalText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 14
@@ -271,14 +277,14 @@ const showSectionDefaults = (section) => {
       "surveyPreventNavModalText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 15
   if (section === "mobileSurveyClear") {
     selectorArray = ["mobileSurveyHelpModalHead", "mobileSurveyHelpModalText"];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 16
@@ -297,14 +303,14 @@ const showSectionDefaults = (section) => {
       "goodbyeMessage",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 17
   if (section === "mobileSubmitClear") {
     selectorArray = ["mobileSortTitleBar"];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 18
@@ -326,14 +332,14 @@ const showSectionDefaults = (section) => {
       "emailSubjectText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 19
   if (section === "linkingClear") {
     selectorArray = ["linkingFallbackMessage", "linkingBtnText"];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 20
@@ -353,7 +359,7 @@ const showSectionDefaults = (section) => {
       "LocalSaveBeforeDeleteModalText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 
   // section 21
@@ -365,8 +371,8 @@ const showSectionDefaults = (section) => {
       "ReturnToLocalPanelButtonText",
     ];
 
-    clearSection(selectorArray);
+    clearFields(selectorArray);
   }
 };
 
-export default showSectionDefaults;
+export default clearSection;

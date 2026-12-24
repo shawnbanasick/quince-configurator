@@ -4,6 +4,7 @@ import { useStore } from "../../globalState/useStore.js";
 interface UserTextAreaInputProps {
   tabIndex: string | number;
   classNameText: string;
+  classNameContainer?: string;
   classNameLabel: string;
   highlight: boolean;
   label: string;
@@ -16,7 +17,7 @@ interface UserTextAreaInputProps {
 }
 const UserTextAreaInput: React.FC<UserTextAreaInputProps> = ({
   classNameText, classNameLabel, highlight, label, placeholder, name, value,
-  disabled, tabIndex, height, onChange,
+  disabled, tabIndex, height, onChange, classNameContainer,
 }) => {
   const id = useId();
   const setText = useStore(state => state.setText);
@@ -27,7 +28,7 @@ const UserTextAreaInput: React.FC<UserTextAreaInputProps> = ({
     catch (error) { console.warn("Text updated in memory, but persistence failed.", error); }
     onChange?.(event);
   };
-  return <div className={`flex flex-row w-full focus-within:font-bold ${highlight ? "" : "items-center"}`}>
+  return <div className={classNameContainer ?? `flex flex-row w-full focus-within:font-bold ${highlight ? "" : "items-center"}`}>
     <label htmlFor={id} className={classNameLabel}>{highlight ? <mark>{label}</mark> : label}</label>
     <textarea id={id} name={name} className={classNameText} placeholder={placeholder}
       aria-label={label || placeholder || name} onChange={handleChange} value={value ?? ""}

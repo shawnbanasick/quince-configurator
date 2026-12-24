@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 interface UserTextInputProps {
   classNameText: string;
+  classNameContainer?: string;
   classNameLabel: string;
   highlight?: boolean;
   label: string;
@@ -18,6 +19,7 @@ interface UserTextInputProps {
 
 const UserTextInput: React.FC<UserTextInputProps> = ({
   classNameText,
+  classNameContainer = "flex flex-row w-full focus-within:font-bold",
   classNameLabel,
   highlight = false,
   label,
@@ -35,7 +37,7 @@ const UserTextInput: React.FC<UserTextInputProps> = ({
   const isSecret = type === "password";
 
   return (
-    <div className="flex flex-row w-full focus-within:font-bold">
+    <div className={classNameContainer}>
       <label htmlFor={name} className={classNameLabel}>
         {highlight && !disabled ? <mark>{label}</mark> : label}
       </label>
@@ -46,7 +48,7 @@ const UserTextInput: React.FC<UserTextInputProps> = ({
         name={name}
         disabled={disabled}
         placeholder={placeholder}
-        value={value}
+        value={value ?? ""}
         onChange={onChange}
         inputMode={inputMode}
         autoComplete={autoComplete}
