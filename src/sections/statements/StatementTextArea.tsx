@@ -1,36 +1,31 @@
+import { useId, type ChangeEvent } from "react";
 import { useStore } from "../../globalState/useStore.js";
 import { useTranslation } from "react-i18next";
+import { getStatementLines, type SetStatementsData } from "./statementUtils";
 
-const getDisplayMode = (state) => state.displayMode;
-const getCurrentStatements = (state) => state.currentStatements;
-const getSetCurrentStatements = (state) => state.setCurrentStatements;
-const getSetNumStatements = (state) => state.setNumStatements;
+const getDisplayMode = (state: { displayMode: string }) => state.displayMode;
+const getCurrentStatements = (state: { currentStatements: string }) => state.currentStatements;
+const getSetStatementsData = (state: { setStatementsData: SetStatementsData }) =>
+  state.setStatementsData;
 
 const StatementTextArea = () => {
   const { t } = useTranslation();
-  let displayMode = useStore(getDisplayMode);
-  const currentStatements = useStore(getCurrentStatements);
-  const setCurrentStatements = useStore(getSetCurrentStatements);
-  const setNumStatements = useStore(getSetNumStatements);
+  const inputId = useId();
+  const helpId = useId();
+  const isBeginnerMode = useStore(getDisplayMode) === "beginner";
+  const currentStatements = useStore(getCurrentStatements) ?? "";
+  const setStatementsData = useStore(getSetStatementsData);
+  const statementCount = getStatementLines(currentStatements).length;
 
-  if (displayMode === "beginner") {
-    displayMode = true;
-  } else {
-    displayMode = false;
-  }
-
-  const handleChange = (event) => {
-    let statementInput = event.target.value;
-    setCurrentStatements(statementInput);
-    // get the number of statements
-    const statementsArray = statementInput.split("\n").filter((line) => line.trim() !== "");
-    setNumStatements(statementsArray.length);
+  const handleChange = (event: ChangeEvent<HTMLTextAreaElement>): void => {
+    const statementInput = event.currentTarget.value;
+    setStatementsData(statementInput, getStatementLines(statementInput).length);
   };
 
   return (
-    <div className="flex flex-col items-center justify-center">
-      {displayMode && (
-        <div className=" ml-[10px] mb-[50px] w-[78vw] max-w-[1200px] text-[20px] p-[10px] bg-[whitesmoke] rounded-[5px] border-[1.5px] border-black">
+    <div className="flex w-full min-w-0 flex-col items-center justify-center">
+      {isBeginnerMode && (
+        <div className="mb-8 w-full max-w-[1200px] text-base sm:text-[20px] p-3 bg-[whitesmoke] rounded-[5px] border-[1.5px] border-black">
           <b>{t("htmlFormatting")}</b>
           <br />
           {t("htmlFormattingSubTitle")}
@@ -55,13 +50,21 @@ const StatementTextArea = () => {
           </ul>
         </div>
       )}
-      <label>{t("enterOrPasteStatements")}: </label>
+      <label htmlFor={inputId}>{t("enterOrPasteStatements")}: </label>
       <textarea
-        className="w-[clamp(500px,80vw,1200px)] h-[400px] mt-[10px] mb-[30px] select-all border-2 border-slate-300 rounded-md p-6"
+        className="w-full max-w-[1200px] min-h-[400px] mt-[10px] resize-y border-2 border-slate-300 rounded-md p-3 sm:p-6"
+        id={inputId}
         name="textValue"
-        value={currentStatements || ""}
+        aria-describedby={helpId}
+        value={currentStatements}
         onChange={handleChange}
       />
+      <div id={helpId} className="mt-2 flex w-full flex-wrap justify-between gap-2 text-sm text-gray-600">
+        <span>{t("oneStatementPerLine", { defaultValue: "One statement per line" })}</span>
+        <span className="font-medium">
+          {t("statementCountLabel", { count: statementCount, defaultValue: "{{count}} statements" })}
+        </span>
+      </div>
     </div>
   );
 };

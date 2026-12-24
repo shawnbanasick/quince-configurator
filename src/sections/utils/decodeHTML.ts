@@ -1,33 +1,17 @@
-const decodeHTML = (string, placeholderFlag = false) => {
-  try {
-    let shouldDoReplace = true; //string.includes("{{{");
-    if (shouldDoReplace === true) {
-      let string2 = `${string}`;
+// The legacy helper handles raw encoded XML text for existing callers.
+// Keep XML entity decoding separate from placeholder decoding: DOMParser
+// has already decoded standard XML entities in parsed text nodes.
+export const decodeHtmlPlaceholders = (value: string): string =>
+  value.replace(/{{{/g, "<").replace(/}}}/g, ">");
 
-      if (shouldDoReplace === true) {
-        const replaceAmp = /&amp;/gi;
-        const replaceLeft = /{{{/gi;
-        const replaceRight = /}}}/gi;
-        const replaceQuote = /&quot;/gi;
-        const replaceSingleQuote = /&apos;/gi;
-        const stringText2 = string2.replace(replaceLeft, "<");
-        const stringText25 = stringText2.replace(replaceSingleQuote, "'");
-        const stringText3 = stringText25.replace(replaceRight, ">");
-        const stringText5 = stringText3.replace(replaceQuote, '"');
-        const stringText6 = stringText5.replace(replaceAmp, "&");
-        if (placeholderFlag) {
-          return stringText6;
-        } else {
-          return `<div>${stringText6}</div>`;
-        }
-      }
-    } else {
-      return string;
-    }
-  } catch (error) {
-    console.log("There was an error decoding into HTML");
-    console.error(error);
-  }
+export const decodeHTML = (
+  value: unknown,
+  placeholderFlag = false,
+): string => {
+  const decoded = decodeHtmlPlaceholders(String(value))
+    .replace(/&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&amp;/gi, "&");
+
+  return placeholderFlag ? decoded : `<div>${decoded}</div>`;
 };
-
-export { decodeHTML };

@@ -3,77 +3,71 @@ import { useStore } from "../../globalState/useStore.js";
 import { useTranslation } from "react-i18next";
 import { StatementTextArea } from "./StatementTextArea";
 import { UploadAndReadXmlStatements } from "./UploadAndReadXmlStatements";
-import { generateStatementsXml } from "./generateStatementsXml.ts";
+import { generateStatementsXml } from "./generateStatementsXml";
+import { downloadFile } from "./downloadFile";
+import { getStatementLines } from "./statementUtils";
 import ReactHtmlParser from "html-react-parser";
 
-// Type definitions
 interface State {
   currentStatements: string;
   version: string;
+  displayMode: string;
 }
 
-const getCurrentStatements = (state: State): string => state.currentStatements;
-const getVersion = (state: State): string => state.version;
-const getDisplayMode = (state) => state.displayMode;
+const getCurrentStatements = (state: State) => state.currentStatements;
+const getVersion = (state: State) => state.version;
+const getDisplayMode = (state: State) => state.displayMode;
+
+interface ActionCardProps {
+  children: React.ReactNode;
+  description: React.ReactNode;
+}
+
+const ActionCard = ({ children, description }: ActionCardProps) => (
+  <div className="flex min-w-0 flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white p-4 shadow-lg transition-shadow hover:shadow-xl">
+    <div className="mb-4 w-full max-w-[400px] text-center text-sm text-gray-600 md:min-h-[60px]">
+      {description}
+    </div>
+    <div className="flex w-full items-center justify-center">
+      {children}
+    </div>
+  </div>
+);
+
+const InfoCard = ({ children }: { children: React.ReactNode }) => (
+  <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-6">
+    <div className="flex items-start gap-4">
+      <svg className="h-6 w-6 shrink-0 text-blue-600" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <div className="min-w-0 text-blue-800">{children}</div>
+    </div>
+  </div>
+);
 
 const Statements: React.FC = () => {
   const { t } = useTranslation();
-  const currentStatements = useStore(getCurrentStatements);
+  const currentStatements = useStore(getCurrentStatements) ?? "";
   const version = useStore(getVersion);
-  let displayMode = useStore(getDisplayMode);
-
-  if (displayMode === "beginner") {
-    displayMode = true;
-  } else {
-    displayMode = false;
-  }
+  const isBeginnerMode = useStore(getDisplayMode) === "beginner";
+  const hasStatements = getStatementLines(currentStatements).length > 0;
+  const [downloadError, setDownloadError] = React.useState("");
 
   const handleDownloadStatements = (): void => {
+    setDownloadError("");
     try {
-      const xmlContent = generateStatementsXml(currentStatements);
-      const blob = new Blob([xmlContent], { type: "application/xml" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "statements.xml";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const { studyTitle, xmlFileVersion, xmlIterationDate } = useStore.getState();
+      const xmlContent = generateStatementsXml(currentStatements, {
+        studyTitle, xmlFileVersion, xmlIterationDate,
+      });
+      downloadFile(new Blob([xmlContent], { type: "application/xml;charset=utf-8" }), "statements.xml");
     } catch (error) {
       console.error("Error downloading statements:", error);
-      alert("An error occurred while downloading the statements file.");
+      setDownloadError(t("statementXmlExportError", {
+        defaultValue: "Unable to export the statements. Check for invalid or reserved characters and try again.",
+      }));
     }
   };
-
-  const ActionButton: React.FC<{
-    children: React.ReactNode;
-    icon: React.ReactNode;
-    description: React.ReactNode;
-    onClick?: () => void;
-    component?: React.ReactNode;
-    variant?: "primary" | "secondary";
-  }> = ({ children, description, onClick, component }) => (
-    <div className="flex justify-center items-center bg-white rounded-2xl shadow-lg border border-gray-200 p-4 hover:shadow-xl transition-all duration-300">
-      <div className="flex flex-col w-[100%] items-center justify-center text-center space-y-4">
-        <div>
-          <div className="text-sm w-[400px] min-h-[60px] text-gray-600 mb-4">
-            {description}
-          </div>
-        </div>
-        <div className="flex justify-center items-center w-[100%]">
-          {component || (
-            <button
-              onClick={onClick}
-              className="flex flex-row gap-3 w-[400px] items-center justify-center cursor-pointer bg-orange-300 hover:opacity-50 border border-gray-600 rounded-md p-2"
-            >
-              {children}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] py-8">
@@ -84,6 +78,7 @@ const Statements: React.FC = () => {
             <div className="w-20 h-20 bg-gradient-to-br from-green-600 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
               <svg
                 className="w-10 h-10 text-white"
+                aria-hidden="true"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -97,141 +92,47 @@ const Statements: React.FC = () => {
               </svg>
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
             {t("statementPageTitle")}
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
             {t("statementPageTitleDescription")}
           </p>
         </div>
 
-        {displayMode ? (
-          <div id="infoCardContainer">
-            {/* INFO 1 */}
-            <div className="flex flex-col gap-3">
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-6">
-                <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0 w-6 h-6 text-blue-600">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                  <div className="text-blue-800">
-                    <div className="mb-2">
-                      {ReactHtmlParser(t("statementInfoCard1"))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* INFO 2 */}
-              <div className=" bg-blue-50 border border-blue-200 rounded-xl p-6">
-                <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0 w-6 h-6 text-blue-600">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                  <div className="flex flex-row gap-2 text-blue-800">
-                    <div className="mb-2">
-                      {ReactHtmlParser(t("statementInfoCard2"))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* INFO 3 */}
-              <div className="mb-8 bg-blue-50 border border-blue-200 rounded-xl p-6">
-                <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0 w-6 h-6 text-blue-600">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      />
-                    </svg>
-                  </div>
-                  <div className="text-blue-800">
-                    <div className="mb-2">
-                      {ReactHtmlParser(t("statementInfoCard3"))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        {isBeginnerMode && (
+          <div id="infoCardContainer" className="mb-8 flex flex-col gap-3">
+            <InfoCard>{ReactHtmlParser(t("statementInfoCard1"))}</InfoCard>
+            <InfoCard>{ReactHtmlParser(t("statementInfoCard2"))}</InfoCard>
+            <InfoCard>{ReactHtmlParser(t("statementInfoCard3"))}</InfoCard>
           </div>
-        ) : null}
+        )}
 
-        {/* Action Buttons Section */}
-        <div className="grid md:grid-cols-2 gap-8 mb-12">
-          <ActionButton
-            icon={
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                />
-              </svg>
-            }
-            description={ReactHtmlParser(
-              t("uploadStatementsXmlDescriptionText"),
-            )}
-            component={<UploadAndReadXmlStatements />}
-          >
-            Upload Statements
-          </ActionButton>
-
-          <ActionButton
-            icon={
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-            }
-            description={ReactHtmlParser(
-              t("downloadStatementsXmlDescriptionText"),
-            )}
-            onClick={handleDownloadStatements}
-            variant="secondary"
-          >
-            <svg
-              className="max-w-[30px]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-            {t("saveStatements")}
-          </ActionButton>
+        <div className="mb-12 grid gap-8 md:grid-cols-2">
+          <ActionCard description={ReactHtmlParser(t("uploadStatementsXmlDescriptionText"))}>
+            <UploadAndReadXmlStatements />
+          </ActionCard>
+          <ActionCard description={ReactHtmlParser(t("downloadStatementsXmlDescriptionText"))}>
+            <div className="flex w-full min-w-0 flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadStatements}
+                disabled={!hasStatements}
+                className="flex w-full max-w-[400px] items-center justify-center gap-3 rounded-md border border-gray-600 bg-orange-300 p-2 hover:bg-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <svg className="h-[30px] w-[30px] shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                {t("saveStatements")}
+              </button>
+              {downloadError && <p role="alert" className="text-sm text-red-700">{downloadError}</p>}
+            </div>
+          </ActionCard>
         </div>
 
         {/* Statement Editor Section */}
         <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-          <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white p-8">
+          <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white p-4 sm:p-8">
             <h2 className="text-2xl font-semibold mb-2">
               {t("statementEditor")}
             </h2>
@@ -239,7 +140,7 @@ const Statements: React.FC = () => {
               {t("createOrEditYourQsortStatements")}
             </div>
           </div>
-          <div className="p-8">
+          <div className="p-4 sm:p-8">
             <div className="max-w-5xl mx-auto">
               <StatementTextArea />
             </div>
@@ -251,7 +152,7 @@ const Statements: React.FC = () => {
           <div className="mt-4 text-center">
             <div className="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700">
               <div className="w-2 h-2 rounded-full mr-2 bg-gray-400"></div>
-              Version: {version}
+              {t("versionLabel", { defaultValue: "Version" })}: {version}
             </div>
           </div>
         )}
