@@ -2,13 +2,16 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "../../globalState/useStore";
 import { BooleanToggle } from "../utils/BooleanToggle";
-import type { ConfigState } from "../utils/storeTypes";
+import type { ConfigState } from "../../globalState/storeTypes";
+
 import { UserNumInput } from "../utils/UserNumInput";
 
 const getShuffleCards = (state: ConfigState) => state.shuffleCards;
 const getSetShuffleCards = (state: ConfigState) => state.setShuffleCards;
-const getDefaultFontSizePresort = (state: ConfigState) => state.defaultFontSizePresort;
-const getSetDefaultFontSizePresort = (state: ConfigState) => state.setDefaultFontSizePresort;
+const getDefaultFontSizePresort = (state: ConfigState) =>
+  state.defaultFontSizePresort;
+const getSetDefaultFontSizePresort = (state: ConfigState) =>
+  state.setDefaultFontSizePresort;
 
 const Config9PresortOptions: React.FC = () => {
   const { t } = useTranslation();
@@ -20,7 +23,9 @@ const Config9PresortOptions: React.FC = () => {
   return (
     <div className="flex flex-col pt-6 pb-2 p-2 hover:bg-gray-100 hover:outline outline-2 outline-zinc-600 hover:rounded-md">
       <div className="flex flex-row gap-5 mt-3">
-        <span className="text-lg font-title font-semibold">9. {t("presortPageOptions")}</span>
+        <span className="text-lg font-title font-semibold">
+          9. {t("presortPageOptions")}
+        </span>
       </div>
 
       <BooleanToggle
