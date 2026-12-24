@@ -1,35 +1,34 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
-// Improved version of https://usehooks.com/useOnClickOutside/
-const useClickOutside = (ref, handler) => {
+const useClickOutside = (
+  ref: { current: HTMLElement | null },
+  handler: (event: PointerEvent) => void,
+  enabled = true,
+) => {
+  const latestHandler = useRef(handler);
+  useEffect(() => { latestHandler.current = handler; }, [handler]);
   useEffect(() => {
-    let startedInside = false;
-    let startedWhenMounted = false;
-
-    const listener = (event) => {
-      // Do nothing if `mousedown` or `touchstart` started inside ref element
-      if (startedInside || !startedWhenMounted) return;
-      // Do nothing if clicking ref's element or descendent elements
-      if (!ref.current || ref.current.contains(event.target)) return;
-
-      handler(event);
+    if (!enabled) return;
+    let outsidePointer: number | null = null;
+    const isInside = (event: PointerEvent) =>
+      event.target instanceof Node && ref.current?.contains(event.target);
+    const down = (event: PointerEvent) => {
+      outsidePointer = ref.current && !isInside(event) ? event.pointerId : null;
     };
-
-    const validateEventStart = (event) => {
-      startedWhenMounted = ref.current;
-      startedInside = ref.current && ref.current.contains(event.target);
+    const up = (event: PointerEvent) => {
+      const outside = outsidePointer === event.pointerId;
+      outsidePointer = null;
+      if (outside && ref.current && !isInside(event)) latestHandler.current(event);
     };
-
-    document.addEventListener("mousedown", validateEventStart);
-    document.addEventListener("touchstart", validateEventStart);
-    document.addEventListener("click", listener);
-
+    const cancel = () => { outsidePointer = null; };
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("pointerup", up, true);
+    document.addEventListener("pointercancel", cancel, true);
     return () => {
-      document.removeEventListener("mousedown", validateEventStart);
-      document.removeEventListener("touchstart", validateEventStart);
-      document.removeEventListener("click", listener);
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("pointerup", up, true);
+      document.removeEventListener("pointercancel", cancel, true);
     };
-  }, [ref, handler]);
+  }, [ref, enabled]);
 };
-
 export { useClickOutside };

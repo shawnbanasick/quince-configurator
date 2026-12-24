@@ -1,5 +1,5 @@
 const createMapXmlSlice = (set) => ({
-  mapColorPalette: "steps",
+  mapColorPalette: "steps6",
   mapColColorsStyle: "headersAndColumns",
   activeValueM6: "0",
   activeValueM5: "0",
@@ -49,7 +49,7 @@ const createMapXmlSlice = (set) => ({
   numMapTotalColumns: 0,
 
   selectedMobileHeadersDefaultLabels: "",
-  mobileHeadersDefaultLabels: "",
+  mobileHeadersDefaultLabels: "labels9",
   mobileHeadersDefault5: "Strongly Agree, Agree, Neutral, Disagree, Strongly Disagree",
   mobileHeadersDefault7:
     "Strongly Agree, Agree, Agree Somewhat, Neutral, Disagree Somewhat, Disagree, Strongly Disagree",
@@ -61,7 +61,7 @@ const createMapXmlSlice = (set) => ({
     "Completely Agree, Very Strongly Agree, Strongly Agree, Agree, Agree Somewhat, Slightly Agree, Neutral, Very Slightly Disagree, Disagree Somewhat, Disagree, Strongly Disagree, Very Strongly Disagree, Completely Disagree",
   allStatementsAllocated: false,
   emojiArray: [],
-  emojiArrayType: "",
+  emojiArrayType: "emoji4Array",
   // colTextLabelsArray: [],
   qSortHeaderNumbers: [],
   useColLabelEmojiPresort: false,
@@ -71,9 +71,9 @@ const createMapXmlSlice = (set) => ({
   useColLabelNumsPostsort: true,
   useColLabelTextPostsort: false,
   useColLabelEmojiPostsort: false,
-  presortEmojiPositiveIndex: 0,
+  presortEmojiPositiveIndex: 10,
   presortEmojiNegativeIndex: 0,
-  presortEmojiNeutralIndex: 0,
+  presortEmojiNeutralIndex: 5,
 
   /*
    ******** GENERIC STATE CHANGE  ****************** */

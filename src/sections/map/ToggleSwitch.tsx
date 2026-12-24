@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useId } from "react";
 
 interface ToggleSwitchProps {
   /** Whether the switch is initially on or off */
@@ -35,6 +35,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   className = "",
   "aria-label": ariaLabel,
 }) => {
+  const switchId = useId();
   const [internalChecked, setInternalChecked] = useState(defaultChecked);
 
   // Use controlled value if provided, otherwise use internal state
@@ -87,6 +88,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
 
   const switchElement = (
     <button
+      id={switchId}
       type="button"
       className={`
         ${sizeConfig.switch}
@@ -127,7 +129,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
             text-sm font-medium select-none cursor-pointer
             ${disabled ? "text-gray-400 cursor-not-allowed" : "text-gray-700"}
           `}
-          onClick={!disabled ? handleToggle : undefined}
+          htmlFor={switchId}
         >
           {label}
         </label>
@@ -139,7 +141,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
             text-sm font-medium select-none cursor-pointer
             ${disabled ? "text-gray-400 cursor-not-allowed" : "text-gray-700"}
           `}
-          onClick={!disabled ? handleToggle : undefined}
+          htmlFor={switchId}
         >
           {label}
         </label>

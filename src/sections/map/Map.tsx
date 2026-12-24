@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useStore } from "../../globalState/useStore.js";
 import { useTranslation } from "react-i18next";
 import { Radio } from "../utils/RadioButtons";
@@ -30,506 +30,179 @@ import { Emoji4 } from "./emoji/Emoji4";
 import { Emoji5 } from "./emoji/Emoji5";
 import { ToggleSwitch } from "./ToggleSwitch";
 import ReactHTMLParser from "html-react-parser";
-import { v4 as uuid } from "uuid";
-import EmojiSelectorPresort from "./EmojiSelectorPresort.tsx";
+import EmojiSelectorPresort from "./EmojiSelectorPresort";
 
-// Type definitions
-interface State {
-  displayMode: string;
-  mapColorPalette: string;
-  setMapColorPalette: (value: string) => void;
-  mapColColorsStyle: string;
-  setMapColColorsStyle: (value: string) => void;
-  colTextLabelsArray: string;
-  setcolTextLabelsArray: (value: string) => void;
-  numMapTotalColumns: number;
-  mobileHeadersDefaultLabels: string;
-  mobileHeadersDefault5: string;
-  mobileHeadersDefault7: string;
-  mobileHeadersDefault9: string;
-  mobileHeadersDefault11: string;
-  mobileHeadersDefault13: string;
-  numStatements: number;
-  allStatementsAllocated: boolean;
-  useColLabelNumsDesktop: boolean;
-  useColLabelNumsMobile: boolean;
-  useColLabelTextDesktop: boolean;
-  useColLabelTextMobile: boolean;
-  useColLabelEmojiDesktop: boolean;
-  useColLabelEmojiMobile: boolean;
-  setUseColLabelNumsDesktop: (value: boolean) => void;
-  setUseColLabelNumsMobile: (value: boolean) => void;
-  setUseColLabelTextDesktop: (value: boolean) => void;
-  setUseColLabelTextMobile: (value: boolean) => void;
-  setUseColLabelEmojiDesktop: (value: boolean) => void;
-  setUseColLabelEmojiMobile: (value: boolean) => void;
-  setUseColLabelEmojiPresort: (value: boolean) => void;
-  useColLabelEmojiPresort: boolean;
-  useColLabelNums: boolean;
-  useColLabelText: boolean;
-  useColLabelEmoji: boolean;
-  useColLabelNumsPostsort: boolean;
-  useColLabelTextPostsort: boolean;
-  useColLabelEmojiPostsort: boolean;
-  setUseColLabelNums: (value: boolean) => void;
-  setUseColLabelText: (value: boolean) => void;
-  setUseColLabelEmoji: (value: boolean) => void;
-  setUseColLabelNumsPostsort: (value: boolean) => void;
-  setUseColLabelTextPostsort: (value: boolean) => void;
-  setUseColLabelEmojiPostsort: (value: boolean) => void;
-  emojiArray: any[];
-  setEmojiArray: (value: any[]) => void;
-  setEmojiArrayType: (value: string) => void;
-  presortEmojiPositiveIndex: number;
-  presortEmojiNegativeIndex: number;
-  presortEmojiNeutralIndex: number;
-  setMobileHeadersDefaultLabels: (value: string) => void;
-  setPresortEmojiPositiveIndex: (value: number) => void;
-  setPresortEmojiNegativeIndex: (value: number) => void;
-  setPresortEmojiNeutralIndex: (value: number) => void;
-  setSelectedMobileHeadersDefaultLabels: (value: string) => void;
-  selectedMobileHeadersDefaultLabels: string;
+import { applyMapPatch } from "./mapStoreActions";
+import { LABEL_PRESETS, labelCount, hasValidTextLabels, type LabelPreset } from "./mapModel";
+
+const colorPaletteActions: Record<string, () => void> = {
+  steps2: setStep2Colors, steps3: setStep3Colors, steps4: setStep4Colors,
+  steps5: setStep5Colors, steps6: setStep6Colors,
+  tints2: setTint2Colors, tints3: setTint3Colors, tints4: setTint4Colors,
+  tints5: setTint5Colors, tints6: setTint6Colors, clear: setClearAllColors,
+};
+const emojiComponents = {
+  emoji2Array: [EmojiN2, EmojiN1, Emoji0, Emoji1, Emoji2],
+  emoji3Array: [EmojiN3, EmojiN2, EmojiN1, Emoji0, Emoji1, Emoji2, Emoji3],
+  emoji4Array: [EmojiN5, EmojiN3, EmojiN2, EmojiN1, Emoji0, Emoji1, Emoji2, Emoji3, Emoji5],
+  emoji5Array: [EmojiN5, EmojiN4, EmojiN3, EmojiN2, EmojiN1, Emoji0, Emoji1, Emoji2, Emoji3, Emoji4, Emoji5],
+};
+function getEmojiArray(type: string, size: number): React.ReactNode[] {
+  const components = emojiComponents[type as keyof typeof emojiComponents] ?? [];
+  return components.map((Emoji, i) => <Emoji key={i} size={size}/>);
 }
+const ActionButton: React.FC<{
+  children: React.ReactNode;
+  description: React.ReactNode;
+  onClick?: () => void;
+  component?: React.ReactNode;
+  variant?: "primary" | "secondary";
+}> = ({ children, description, onClick, component }) => (
+  <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 hover:shadow-xl transition-all duration-300">
+    <div className="flex flex-col justify-center items-center text-center space-y-4">
+      <div>
+        {/* <h3 className="text-lg font-semibold text-gray-900 mb-2">{children}</h3> */}
+        <div className="text-sm text-gray-600 mb-4 min-h-[60px]">
+          {description}
+        </div>
+      </div>
+      <div className="flex justify-center items-center w-full">
+        {component || (
+          <button
+            type="button" onClick={onClick}
+            className={`flex flex-row gap-3 w-full max-w-[400px] items-center font-semibold justify-center cursor-pointer bg-orange-300 hover:opacity-50 border border-gray-600 rounded-md p-2`}
+          >
+            {children}
+          </button>
+        )}
+      </div>
+    </div>
+  </div>
+);
 
-const getDisplayMode = (state: State) => state.displayMode;
-const getMapColorPalette = (state: State) => state.mapColorPalette;
-const getSetMapColorPalette = (state: State) => state.setMapColorPalette;
-const getMapColColorsStyle = (state: State) => state.mapColColorsStyle;
-const getSetMapColColorsStyle = (state: State) => state.setMapColColorsStyle;
-const getcolTextLabelsArray = (state: State) => state.colTextLabelsArray;
-const getSetcolTextLabelsArray = (state: State) => state.setcolTextLabelsArray;
-const getNumMapTotalColumns = (state: State) => state.numMapTotalColumns;
-const getMobileHeadersDefaultLabels = (state: State) =>
-  state.mobileHeadersDefaultLabels;
-const getSetMobileHeadersDefaultLabels = (state: State) =>
-  state.setMobileHeadersDefaultLabels;
-const getMobileHeadersDefault5 = (state: State) => state.mobileHeadersDefault5;
-const getMobileHeadersDefault7 = (state: State) => state.mobileHeadersDefault7;
-const getMobileHeadersDefault9 = (state: State) => state.mobileHeadersDefault9;
-const getMobileHeadersDefault11 = (state: State) =>
-  state.mobileHeadersDefault11;
-const getMobileHeadersDefault13 = (state: State) =>
-  state.mobileHeadersDefault13;
-const getNumStatements = (state: State) => state.numStatements;
-const getAllStatementsAllocated = (state: State) =>
-  state.allStatementsAllocated;
-const getSetEmojiArray = (state: State) => state.setEmojiArray;
-const getEmojiArray = (state: State) => state.emojiArray;
-const getSetEmojiArrayType = (state: State) => state.setEmojiArrayType;
+const RadioGroup: React.FC<{
+  title: string;
+  options: Array<{ value: string; label: string }>;
+  selectedValue: string;
+  onChange: (value: string) => void;
+  name: string;
+}> = ({ title, options, selectedValue, onChange, name }) => (
+  <div className="mb-8">
+    <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
+    <div className="flex flex-row gap-3 flex-wrap">
+      {options.map((option) => (
+        <div key={option.value} className="flex items-center">
+          <Radio
+            name={name}
+            value={option.value}
+            label={option.label}
+            align="left"
+            isChecked={selectedValue === option.value}
+            handleChange={onChange}
+          />
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
-const getUseColLabelEmojiPresort = (state: State) =>
-  state.useColLabelEmojiPresort;
-const getSetUseColLabelEmojiPresort = (state: State) =>
-  state.setUseColLabelEmojiPresort;
-const getUseColLabelNums = (state: State) => state.useColLabelNums;
-const getSetUseColLabelNums = (state: State) => state.setUseColLabelNums;
-const getUseColLabelText = (state: State) => state.useColLabelText;
-const getSetUseColLabelText = (state: State) => state.setUseColLabelText;
-const getUseColLabelEmoji = (state: State) => state.useColLabelEmoji;
-const getSetUseColLabelEmoji = (state: State) => state.setUseColLabelEmoji;
-const getUseColLabelNumsPostsort = (state: State) =>
-  state.useColLabelNumsPostsort;
-const getSetUseColLabelNumsPostsort = (state: State) =>
-  state.setUseColLabelNumsPostsort;
-const getUseColLabelTextPostsort = (state: State) =>
-  state.useColLabelTextPostsort;
-const getSetUseColLabelTextPostsort = (state: State) =>
-  state.setUseColLabelTextPostsort;
-const getUseColLabelEmojiPostsort = (state: State) =>
-  state.useColLabelEmojiPostsort;
-const getSetUseColLabelEmojiPostsort = (state: State) =>
-  state.setUseColLabelEmojiPostsort;
+const StatusBadge: React.FC<{
+  status: "success" | "warning" | "error";
+  children: React.ReactNode;
+}> = ({ status, children }) => {
+  const statusStyles = {
+    success: "bg-green-100 text-green-800 border-green-200",
+    warning: "bg-yellow-100 text-yellow-800 border-yellow-200",
+    error: "bg-red-100 text-red-800 border-red-200",
+  };
 
-const getPresortEmojiPositiveIndex = (state: State) =>
-  state.presortEmojiPositiveIndex;
-const getPresortEmojiNegativeIndex = (state: State) =>
-  state.presortEmojiNegativeIndex;
-const getPresortEmojiNeutralIndex = (state: State) =>
-  state.presortEmojiNeutralIndex;
-const getSetPresortEmojiPositiveIndex = (state: State) =>
-  state.setPresortEmojiPositiveIndex;
-const getSetPresortEmojiNegativeIndex = (state: State) =>
-  state.setPresortEmojiNegativeIndex;
-const getSetPresortEmojiNeutralIndex = (state: State) =>
-  state.setPresortEmojiNeutralIndex;
+  return (
+    <span
+      className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${statusStyles[status]}`}
+    >
+      {children}
+    </span>
+  );
+};
 
 const Map: React.FC = () => {
   const { t } = useTranslation();
-  const useColLabelEmojiPresort = useStore(getUseColLabelEmojiPresort);
-  const setUseColLabelEmojiPresort = useStore(getSetUseColLabelEmojiPresort);
-  const useColLabelNums = useStore(getUseColLabelNums);
-  const setUseColLabelNums = useStore(getSetUseColLabelNums);
-  const useColLabelText = useStore(getUseColLabelText);
-  const setUseColLabelText = useStore(getSetUseColLabelText);
-  const useColLabelEmoji = useStore(getUseColLabelEmoji);
-  const setUseColLabelEmoji = useStore(getSetUseColLabelEmoji);
-  const useColLabelNumsPostsort = useStore(getUseColLabelNumsPostsort);
-  const setUseColLabelNumsPostsort = useStore(getSetUseColLabelNumsPostsort);
-  const useColLabelTextPostsort = useStore(getUseColLabelTextPostsort);
-  const setUseColLabelTextPostsort = useStore(getSetUseColLabelTextPostsort);
-  const useColLabelEmojiPostsort = useStore(getUseColLabelEmojiPostsort);
-  const setUseColLabelEmojiPostsort = useStore(getSetUseColLabelEmojiPostsort);
-
-  const displayMode = useStore(getDisplayMode);
-  const mapColorPalette = useStore(getMapColorPalette);
-  const setMapColorPalette = useStore(getSetMapColorPalette);
-  const mapColColorsStyle = useStore(getMapColColorsStyle);
-  const setMapColColorsStyle = useStore(getSetMapColColorsStyle);
-  const colTextLabelsArray = useStore(getcolTextLabelsArray);
-  const setcolTextLabelsArray = useStore(getSetcolTextLabelsArray);
-  const numMapTotalColumns = useStore(getNumMapTotalColumns);
-  const mobileHeadersDefaultLabels = useStore(getMobileHeadersDefaultLabels);
-  const setMobileHeadersDefaultLabels = useStore(
-    getSetMobileHeadersDefaultLabels,
-  );
-  const mobileHeadersDefault5 = useStore(getMobileHeadersDefault5);
-  const mobileHeadersDefault7 = useStore(getMobileHeadersDefault7);
-  const mobileHeadersDefault9 = useStore(getMobileHeadersDefault9);
-  const mobileHeadersDefault11 = useStore(getMobileHeadersDefault11);
-  const mobileHeadersDefault13 = useStore(getMobileHeadersDefault13);
-  const numStatements = useStore(getNumStatements);
-  const allStatementsAllocated = useStore(getAllStatementsAllocated);
-  const emojiArray = useStore(getEmojiArray);
-  const setEmojiArray = useStore(getSetEmojiArray);
-  const setEmojiArrayType = useStore(getSetEmojiArrayType);
-  const presortEmojiPositiveIndex = useStore(getPresortEmojiPositiveIndex);
-  const presortEmojiNegativeIndex = useStore(getPresortEmojiNegativeIndex);
-  const presortEmojiNeutralIndex = useStore(getPresortEmojiNeutralIndex);
-  const setPresortEmojiPositiveIndex = useStore(
-    getSetPresortEmojiPositiveIndex,
-  );
-  const setPresortEmojiNegativeIndex = useStore(
-    getSetPresortEmojiNegativeIndex,
-  );
-  const setPresortEmojiNeutralIndex = useStore(getSetPresortEmojiNeutralIndex);
-
+  const displayMode = useStore(state => state.displayMode);
+  const mapColorPalette = useStore(state => state.mapColorPalette);
+  const mapColColorsStyle = useStore(state => state.mapColColorsStyle);
+  const colTextLabelsArray = useStore(state => state.colTextLabelsArray);
+  const numMapTotalColumns = useStore(state => state.numMapTotalColumns);
+  const mobileHeadersDefaultLabels = useStore(state => state.mobileHeadersDefaultLabels);
+  const numStatements = useStore(state => state.numStatements);
+  const allStatementsAllocated = useStore(state => state.allStatementsAllocated);
+  const emojiArrayType = useStore(state => state.emojiArrayType);
+  const useColLabelEmojiPresort = useStore(state => state.useColLabelEmojiPresort);
+  const useColLabelNums = useStore(state => state.useColLabelNums);
+  const useColLabelText = useStore(state => state.useColLabelText);
+  const useColLabelEmoji = useStore(state => state.useColLabelEmoji);
+  const useColLabelNumsPostsort = useStore(state => state.useColLabelNumsPostsort);
+  const useColLabelTextPostsort = useStore(state => state.useColLabelTextPostsort);
+  const useColLabelEmojiPostsort = useStore(state => state.useColLabelEmojiPostsort);
+  const presortEmojiPositiveIndex = useStore(state => state.presortEmojiPositiveIndex);
+  const presortEmojiNegativeIndex = useStore(state => state.presortEmojiNegativeIndex);
+  const presortEmojiNeutralIndex = useStore(state => state.presortEmojiNeutralIndex);
   const isBeginnerMode = displayMode === "beginner";
+  const emojiArray = useMemo(() => getEmojiArray(emojiArrayType, 35), [emojiArrayType]);
+  const presortEmojiSelectorArray = useMemo(() => getEmojiArray("emoji5Array", 20), []);
+  const isSortEmojiSwitchDisabled = emojiArray.length === 0;
+  const sortEmojiSwitchDisabled = isSortEmojiSwitchDisabled || emojiArray.length !== numMapTotalColumns;
 
-  const [isSortEmojiSwitchDisabled, setIsSortEmojiSwitchDisabled] =
-    useState(false);
-  // mangage disable column label switches
-  // const [isSwitchDisabled, setIsSwitchDisabled] = useState(true);
-  // let sortEmojiSwitchDisabled = true;
-  // if (isSortEmojiSwitchDisabled === false && isSwitchDisabled === false) {
-  //   sortEmojiSwitchDisabled = false;
-  // }
-
-  const [presortEmojiSelectorArray, setPresortEmojiSelectorArray] = useState<
-    any[]
-  >([]);
-
-  // Color palette handlers
-  const colorPaletteActions = {
-    steps2: setStep2Colors,
-    steps3: setStep3Colors,
-    steps4: setStep4Colors,
-    steps5: setStep5Colors,
-    steps6: setStep6Colors,
-    tints2: setTint2Colors,
-    tints3: setTint3Colors,
-    tints4: setTint4Colors,
-    tints5: setTint5Colors,
-    tints6: setTint6Colors,
-    clear: setClearAllColors,
-  };
-
-  const handleMapColorPaletteChange = (value: string): void => {
-    setMapColorPalette(value);
-    const action =
-      colorPaletteActions[value as keyof typeof colorPaletteActions];
-    if (action) {
-      action();
-    }
-  };
-
-  const getEmoji5Array = (size: number) => {
-    return [
-      <EmojiN5 size={size} />,
-      <EmojiN4 size={size} />,
-      <EmojiN3 size={size} />,
-      <EmojiN2 size={size} />,
-      <EmojiN1 size={size} />,
-      <Emoji0 size={size} />,
-      <Emoji1 size={size} />,
-      <Emoji2 size={size} />,
-      <Emoji3 size={size} />,
-      <Emoji4 size={size} />,
-      <Emoji5 size={size} />,
-    ];
-  };
-
-  const getEmoji4Array = (size: number) => {
-    return [
-      <EmojiN5 size={size} />,
-      <EmojiN3 size={size} />,
-      <EmojiN2 size={size} />,
-      <EmojiN1 size={size} />,
-      <Emoji0 size={size} />,
-      <Emoji1 size={size} />,
-      <Emoji2 size={size} />,
-      <Emoji3 size={size} />,
-      <Emoji5 size={size} />,
-    ];
-  };
-
-  const getEmoji3Array = (size: number) => {
-    return [
-      <EmojiN3 size={size} />,
-      <EmojiN2 size={size} />,
-      <EmojiN1 size={size} />,
-      <Emoji0 size={size} />,
-      <Emoji1 size={size} />,
-      <Emoji2 size={size} />,
-      <Emoji3 size={size} />,
-    ];
-  };
-
-  const getEmoji2Array = (size: number) => {
-    return [
-      <EmojiN2 size={size} />,
-      <EmojiN1 size={size} />,
-      <Emoji0 size={size} />,
-      <Emoji1 size={size} />,
-      <Emoji2 size={size} />,
-    ];
-  };
-
+  // Only synchronize derived JSX; never reset imported or previously chosen settings on mount.
   useEffect(() => {
-    setIsSortEmojiSwitchDisabled(false);
-    setEmojiArray([...getEmoji4Array(50)]);
-    setEmojiArrayType("emoji4Array");
-    setPresortEmojiSelectorArray([...getEmoji5Array(20)]);
-    setMobileHeadersDefaultLabels("labels9");
-    setPresortEmojiPositiveIndex(8);
-    setPresortEmojiNeutralIndex(4);
-    setPresortEmojiNegativeIndex(0);
-  }, []);
+    useStore.getState().setEmojiArray(emojiArray);
+  }, [emojiArray]);
 
-  const handleMobileLabelsChange = useCallback(
-    (value: string): void => {
-      if (value === "labels5") {
-        // setColNums("-2, -1, 0, +1, +2");
-        setIsSortEmojiSwitchDisabled(false);
-        setEmojiArray([...getEmoji2Array(50)]);
-        setEmojiArrayType("emoji2Array");
-        setPresortEmojiSelectorArray([...getEmoji5Array(20)]);
-        setPresortEmojiPositiveIndex(4);
-        setPresortEmojiNeutralIndex(2);
-        setPresortEmojiNegativeIndex(0);
-      }
-      if (value === "labels7") {
-        // setColNums("-3, -2, -1, 0, +1, +2, +3");
-        setIsSortEmojiSwitchDisabled(false);
-        setEmojiArray([...getEmoji3Array(50)]);
-        setEmojiArrayType("emoji3Array");
-        setPresortEmojiSelectorArray([...getEmoji5Array(20)]);
-        setPresortEmojiPositiveIndex(6);
-        setPresortEmojiNeutralIndex(3);
-        setPresortEmojiNegativeIndex(0);
-      }
-      if (value === "labels9") {
-        // setColNums("-4, -3, -2, -1, 0, +1, +2, +3, +4");
-        setIsSortEmojiSwitchDisabled(false);
-        setEmojiArray([...getEmoji4Array(50)]);
-        setEmojiArrayType("emoji4Array");
-        setPresortEmojiSelectorArray([...getEmoji5Array(20)]);
-        setPresortEmojiPositiveIndex(8);
-        setPresortEmojiNeutralIndex(4);
-        setPresortEmojiNegativeIndex(0);
-      }
-      if (value === "labels11") {
-        // setColNums("-5, -4, -3, -2, -1, 0, +1, +2, +3, +4, +5");
-        setIsSortEmojiSwitchDisabled(false);
-        setEmojiArray([...getEmoji5Array(50)]);
-        setEmojiArrayType("emoji5Array");
-        setPresortEmojiSelectorArray([...getEmoji5Array(20)]);
-        setPresortEmojiPositiveIndex(10);
-        setPresortEmojiNeutralIndex(5);
-        setPresortEmojiNegativeIndex(0);
-      }
-      if (value === "labels13") {
-        // setColNums("-6, -5, -4, -3, -2, -1, 0, +1, +2, +3, +4, +5, +6");
-        setEmojiArray([]);
-        setPresortEmojiSelectorArray([]);
-        setIsSortEmojiSwitchDisabled(true);
-        setUseColLabelEmoji(false);
-        setUseColLabelEmojiPresort(false);
-        setUseColLabelEmojiPostsort(false);
-        setEmojiArrayType("");
-      }
-
-      if (value === "otherDesigns") {
-        setEmojiArray([]);
-        setPresortEmojiSelectorArray([]);
-        setIsSortEmojiSwitchDisabled(true);
-        setUseColLabelEmoji(false);
-        setUseColLabelEmojiPresort(false);
-        setUseColLabelEmojiPostsort(false);
-        setEmojiArrayType("");
-        setcolTextLabelsArray("");
-      }
-
-      setMobileHeadersDefaultLabels(value);
-
-      const labelMappings = {
-        labels5: mobileHeadersDefault5,
-        labels7: mobileHeadersDefault7,
-        labels9: mobileHeadersDefault9,
-        labels11: mobileHeadersDefault11,
-        labels13: mobileHeadersDefault13,
-      };
-
-      const labelText = labelMappings[value as keyof typeof labelMappings];
-      if (labelText) {
-        setcolTextLabelsArray(labelText);
-      }
-
-      // setIsSwitchDisabled(false);
-    },
-    [
-      setEmojiArray,
-      setEmojiArrayType,
-      setPresortEmojiSelectorArray,
-      setIsSortEmojiSwitchDisabled,
-      setUseColLabelEmoji,
-      setUseColLabelEmojiPresort,
-      setUseColLabelEmojiPostsort,
-      setMobileHeadersDefaultLabels,
-      setcolTextLabelsArray,
-      // setIsSwitchDisabled,
-      mobileHeadersDefault5,
-      mobileHeadersDefault7,
-      mobileHeadersDefault9,
-      mobileHeadersDefault11,
-      mobileHeadersDefault13,
-    ],
-  );
-
-  const handleMapColColorsChange = (value: string): void => {
-    setMapColColorsStyle(value);
+  const handleMapColorPaletteChange = (value: string) => {
+    if (Object.prototype.hasOwnProperty.call(colorPaletteActions, value)) colorPaletteActions[value]();
+    else if (value === "custom") applyMapPatch({ mapColorPalette: value });
   };
-
-  // Count mobile headers
-  const countMobileHeaders = (text: string): number => {
-    if (!text) return 0;
-    const items = text
-      .split(",")
-      .map((item) => item.trim())
-      .filter((item) => item !== "");
-    return items.length;
+  const handleMapColColorsChange = (value: string) => applyMapPatch({ mapColColorsStyle: value });
+  const handleMobileLabelsChange = (value: string) => {
+    if (!Object.prototype.hasOwnProperty.call(LABEL_PRESETS, value)) return;
+    const preset = LABEL_PRESETS[value as LabelPreset];
+    const current = useStore.getState();
+    const newComponents = emojiComponents[preset.type as keyof typeof emojiComponents] ?? [];
+    const n = newComponents.length;
+    const patch: Record<string, unknown> = {
+      mobileHeadersDefaultLabels: value, emojiArrayType: preset.type,
+      colTextLabelsArray: value === "otherDesigns" ? "" : current[`mobileHeadersDefault${preset.count}`] ?? "",
+    };
+    if (!n || n !== numMapTotalColumns) {
+      patch.useColLabelEmoji = false;
+      patch.useColLabelEmojiPostsort = false;
+    }
+    applyMapPatch(patch);
   };
-
-  const numHeaderLabels = countMobileHeaders(colTextLabelsArray);
+  const setFlag = (key: string) => (checked: boolean) => applyMapPatch({ [key]: checked });
+  const numHeaderLabels = labelCount(colTextLabelsArray);
   const numMissingHeaders = numMapTotalColumns - numHeaderLabels;
-  const handleDownloadMap = (): void => {
+  const handleDownloadMap = () => {
+    let url: string | undefined;
     try {
-      // Validation checks
-      if (numStatements === 0) {
-        alert(t("loadStatementsError"));
-        return;
+      if (numStatements === 0) { alert(t("loadStatementsError")); return; }
+      if (!allStatementsAllocated) { alert(t("allStatementsAssignedError")); return; }
+      if ((useColLabelText || useColLabelTextPostsort) &&
+          !hasValidTextLabels(colTextLabelsArray, numMapTotalColumns)) {
+        alert(t("missingMobileColumnLabels")); return;
       }
-
-      if (!allStatementsAllocated) {
-        alert(t("allStatementsAssignedError"));
-        return;
-      }
-
-      // if (numMissingHeaders !== 0) {
-      //   alert(t("missingMobileColumnLabels"));
-      //   return;
-      // }
-
-      // Generate and download XML
       const data = generateMapXml();
-      const blob = new Blob([data], { type: "application/xml" });
-      const url = URL.createObjectURL(blob);
+      url = URL.createObjectURL(new Blob([data], { type: "application/xml;charset=utf-8" }));
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "map.xml";
+      a.href = url; a.download = "map.xml";
       document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      try { a.click(); } finally { a.remove(); }
     } catch (error) {
       console.error("Error downloading map:", error);
-      alert("An error occurred while downloading the map file.");
+      alert(error instanceof Error ? error.message : t("mapExportError", { defaultValue: "Unable to export map." }));
+    } finally {
+      if (url) { const objectUrl = url; window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000); }
     }
   };
-
-  const ActionButton: React.FC<{
-    children: React.ReactNode;
-    description: React.ReactNode;
-    onClick?: () => void;
-    component?: React.ReactNode;
-    variant?: "primary" | "secondary";
-  }> = ({ children, description, onClick, component }) => (
-    <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 hover:shadow-xl transition-all duration-300">
-      <div className="flex flex-col justify-center items-center text-center space-y-4">
-        <div>
-          {/* <h3 className="text-lg font-semibold text-gray-900 mb-2">{children}</h3> */}
-          <div className="text-sm text-gray-600 mb-4 min-h-[60px]">
-            {description}
-          </div>
-        </div>
-        <div className="flex justify-center items-center w-full">
-          {component || (
-            <button
-              onClick={onClick}
-              className={`flex flex-row gap-3 w-[400px] items-center font-semibold justify-center cursor-pointer bg-orange-300 hover:opacity-50 border border-gray-600 rounded-md p-2`}
-            >
-              {children}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
-  const RadioGroup: React.FC<{
-    title: string;
-    options: Array<{ value: string; label: string }>;
-    selectedValue: string;
-    onChange: (value: string) => void;
-    name: string;
-  }> = ({ title, options, selectedValue, onChange, name }) => (
-    <div className="mb-8">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
-      <div className="flex flex-row gap-3 flex-wrap">
-        {options.map((option) => (
-          <div key={option.value} className="flex items-center">
-            <Radio
-              name={name}
-              value={option.value}
-              label={option.label}
-              align="left"
-              isChecked={selectedValue === option.value}
-              handleChange={onChange}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  const StatusBadge: React.FC<{
-    status: "success" | "warning" | "error";
-    children: React.ReactNode;
-  }> = ({ status, children }) => {
-    const statusStyles = {
-      success: "bg-green-100 text-green-800 border-green-200",
-      warning: "bg-yellow-100 text-yellow-800 border-yellow-200",
-      error: "bg-red-100 text-red-800 border-red-200",
-    };
-
-    return (
-      <span
-        className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${statusStyles[status]}`}
-      >
-        {children}
-      </span>
-    );
-  };
-
   const getHeaderStatus = (): {
     status: "success" | "warning" | "error";
     message: string;
@@ -538,11 +211,13 @@ const Map: React.FC = () => {
       return { status: "warning", message: t("noStatementsLoaded") };
     }
 
+    if (!(useColLabelText || useColLabelTextPostsort)) return { status: "success", message: t("mapTextLabelsDisabled", { defaultValue: "Text labels disabled" }) };
     if (numMissingHeaders > 0)
       return {
         status: "error",
         message: `${t("missingLabels")}: ${numMissingHeaders}`,
       };
+    if (numMissingHeaders === 0 && !hasValidTextLabels(colTextLabelsArray, numMapTotalColumns)) return { status: "error", message: t("missingMobileColumnLabels") };
     if (numMissingHeaders === 0)
       return { status: "success", message: t("labelsMatch") };
     return {
@@ -687,7 +362,7 @@ const Map: React.FC = () => {
         </div>
 
         {/* Map Input Section */}
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden mb-8">
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 mb-8">
           <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-8">
             <div className="text-2xl font-semibold mb-2">
               {t("columnsLayout")}
@@ -723,8 +398,8 @@ const Map: React.FC = () => {
 
         {/* Column Labels Configuration */}
         <div className="bg-white rounded-2xl shadow-xl">
-          <div className="rounded-tr-2xl rounded-tl-2xl bg-gradient-to-r h-[130px] from-blue-500 to-blue-600 text-white p-8">
-            <div className="flex items-center justify-between ">
+          <div className="rounded-tr-2xl rounded-tl-2xl bg-gradient-to-r min-h-[130px] from-blue-500 to-blue-600 text-white p-8">
+            <div className="flex flex-wrap gap-2 items-center justify-between ">
               <div className="text-2xl font-semibold">
                 {t("columnLabelsBoxTitle")}
               </div>
@@ -757,13 +432,11 @@ const Map: React.FC = () => {
                 ))}
               </div>
             </div>
-            <div className="flex flex-row mt-2 mb-8 ml-8 gap-2  min-h-[60px]">
+            <div className="flex flex-row flex-wrap mt-2 mb-8 ml-8 gap-2  min-h-[60px]">
               {isSortEmojiSwitchDisabled ? (
                 <div>{t("emojiNotAvailable")}</div>
               ) : (
-                emojiArray.map((element) => {
-                  return <div key={uuid()}>{element}</div>;
-                })
+                emojiArray.map((element, index) => <div key={index}>{element}</div>)
               )}
             </div>
 
@@ -776,11 +449,8 @@ const Map: React.FC = () => {
                 <ToggleSwitch
                   label={t("usePresortEmoji")}
                   labelPosition="left"
-                  // disabled={sortEmojiSwitchDisabled}
                   checked={useColLabelEmojiPresort}
-                  onChange={() =>
-                    setUseColLabelEmojiPresort(!useColLabelEmojiPresort)
-                  }
+                  onChange={setFlag("useColLabelEmojiPresort")}
                   variant="green"
                 />
               </div>
@@ -800,7 +470,7 @@ const Map: React.FC = () => {
                     label={t("useSortNumbers")}
                     labelPosition="left"
                     checked={useColLabelNums}
-                    onChange={() => setUseColLabelNums(!useColLabelNums)}
+                    onChange={setFlag("useColLabelNums")}
                     // disabled={isSwitchDisabled}
                     variant="green"
                   />
@@ -810,9 +480,7 @@ const Map: React.FC = () => {
                     label={t("useSortText")}
                     labelPosition="left"
                     checked={useColLabelText}
-                    onChange={() => {
-                      setUseColLabelText(!useColLabelText);
-                    }}
+                    onChange={setFlag("useColLabelText")}
                     // disabled={isSwitchDisabled}
                     variant="green"
                   />
@@ -839,9 +507,9 @@ const Map: React.FC = () => {
                     <ToggleSwitch
                       label={t("useSortEmoji")}
                       labelPosition="left"
-                      // disabled={sortEmojiSwitchDisabled}
+                      disabled={sortEmojiSwitchDisabled && !useColLabelEmoji}
                       checked={useColLabelEmoji}
-                      onChange={() => setUseColLabelEmoji(!useColLabelEmoji)}
+                      onChange={setFlag("useColLabelEmoji")}
                       variant="green"
                     />
                   </div>
@@ -856,9 +524,7 @@ const Map: React.FC = () => {
                   label={t("usePostsortNumbers")}
                   labelPosition="left"
                   checked={useColLabelNumsPostsort}
-                  onChange={() =>
-                    setUseColLabelNumsPostsort(!useColLabelNumsPostsort)
-                  }
+                  onChange={setFlag("useColLabelNumsPostsort")}
                   // disabled={isSwitchDisabled}
                   variant="green"
                 />
@@ -868,9 +534,7 @@ const Map: React.FC = () => {
                   label={t("usePostsortText")}
                   labelPosition="left"
                   checked={useColLabelTextPostsort}
-                  onChange={() =>
-                    setUseColLabelTextPostsort(!useColLabelTextPostsort)
-                  }
+                  onChange={setFlag("useColLabelTextPostsort")}
                   // disabled={isSwitchDisabled}
                   variant="green"
                 />
@@ -880,11 +544,9 @@ const Map: React.FC = () => {
                   <ToggleSwitch
                     label={t("usePostsortEmoji")}
                     labelPosition="left"
-                    // disabled={sortEmojiSwitchDisabled}
+                    disabled={sortEmojiSwitchDisabled && !useColLabelEmojiPostsort}
                     checked={useColLabelEmojiPostsort}
-                    onChange={() =>
-                      setUseColLabelEmojiPostsort(!useColLabelEmojiPostsort)
-                    }
+                    onChange={setFlag("useColLabelEmojiPostsort")}
                     variant="green"
                   />
                 </div>

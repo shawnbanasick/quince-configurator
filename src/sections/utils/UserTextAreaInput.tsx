@@ -1,8 +1,8 @@
-import React from "react";
+import React, { useId } from "react";
 import { useStore } from "../../globalState/useStore.js";
 
 interface UserTextAreaInputProps {
-  tabIndex: string;
+  tabIndex: string | number;
   classNameText: string;
   classNameLabel: string;
   highlight: boolean;
@@ -12,62 +12,27 @@ interface UserTextAreaInputProps {
   value: string;
   height: number;
   disabled: boolean;
-  onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onChange?: (event: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }
-
-const getSetText = (state) => state.setText;
-
 const UserTextAreaInput: React.FC<UserTextAreaInputProps> = ({
-  classNameText,
-  classNameLabel,
-  highlight,
-  label,
-  placeholder,
-  name,
-  value,
+  classNameText, classNameLabel, highlight, label, placeholder, name, value,
+  disabled, tabIndex, height, onChange,
 }) => {
-  const setText = useStore(getSetText);
-  const key = `${name}`; // ${sectionName}
-
-  const handleChange = (event) => {
-    event.preventDefault();
-    const value = event.target.value;
-    setText(key, value);
-    localStorage.setItem(key, value);
+  const id = useId();
+  const setText = useStore(state => state.setText);
+  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const next = event.currentTarget.value;
+    setText(name, next);
+    try { localStorage.setItem(name, next); }
+    catch (error) { console.warn("Text updated in memory, but persistence failed.", error); }
+    onChange?.(event);
   };
-
-  if (highlight === true) {
-    return (
-      <div className="flex flex-row w-[100%] focus-within:font-bold">
-        <label htmlFor={name} className={classNameLabel}>
-          <mark>{label ? label : ""}</mark>
-        </label>
-        <textarea
-          className={`${classNameText}`}
-          placeholder={placeholder}
-          name={name}
-          onChange={handleChange}
-          value={value}
-        />
-      </div>
-    );
-    1;
-  } else {
-    return (
-      <div className="flex flex-row items-center w-[100%] focus-within:font-bold">
-        <label htmlFor={name} className={classNameLabel}>
-          {label ? label : ""}
-        </label>
-        <textarea
-          className={`${classNameText}`}
-          placeholder={placeholder}
-          name={name}
-          onChange={handleChange}
-          value={value}
-        />
-      </div>
-    );
-  }
+  return <div className={`flex flex-row w-full focus-within:font-bold ${highlight ? "" : "items-center"}`}>
+    <label htmlFor={id} className={classNameLabel}>{highlight ? <mark>{label}</mark> : label}</label>
+    <textarea id={id} name={name} className={classNameText} placeholder={placeholder}
+      aria-label={label || placeholder || name} onChange={handleChange} value={value ?? ""}
+      disabled={disabled} tabIndex={Number.isFinite(Number(tabIndex)) ? Number(tabIndex) : undefined}
+      style={height > 0 ? { minHeight: height } : undefined} />
+  </div>;
 };
-
 export { UserTextAreaInput };

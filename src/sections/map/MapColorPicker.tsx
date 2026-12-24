@@ -1,33 +1,23 @@
-import { useState, useEffect } from "react";
-import { useStore } from "../../GlobalState/useStore";
+import type { RefObject } from "react";
+import { useStore } from "../../globalState/useStore";
 import PopoverPicker from "./PopoverPicker";
-import { useDebouncyFn } from "use-debouncy";
+import { pickerColor } from "./mapModel";
+import { setColumnColor } from "./mapStoreActions";
 
-const MapColorPicker = (props) => {
-  const [color, setColor] = useState(props.default);
-
-  const setMapColorPalette = useStore((state) => state.setMapColorPalette);
-  const setColorInStore = useStore((state) => state.setColor);
-  const mapColorPalette = useStore((state) => state.mapColorPalette);
-
-  const handleOnChange = useDebouncyFn((e) => {
-    setColorInStore(props.stateDesig, e);
-    localStorage.setItem(props.stateDesig, e);
-    setColor(e);
-    setMapColorPalette("custom");
-  }, 200);
-
-  useEffect(() => {
-    let savedColor = localStorage.getItem(props.stateDesig);
-    if (savedColor === null || savedColor === undefined) {
-      savedColor = useStore.getState()[props.stateDesig];
-      setColor(props.default);
-    } else {
-      setColor(savedColor);
-    }
-  }, [props, mapColorPalette]);
-
-  return <PopoverPicker color={color} onChange={handleOnChange} left={props.left} />;
+interface MapColorPickerProps {
+  default?: string;
+  stateDesig: string;
+  left?: boolean;
+  triggerTabIndex?: number;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
+  returnFocusRef?: RefObject<HTMLElement | null>;
+  onChange?: unknown; // Kept for compatibility with existing callers.
+}
+const MapColorPicker = (props: MapColorPickerProps) => {
+  const color = useStore(state => state[props.stateDesig]);
+  return <PopoverPicker color={pickerColor(color ?? props.default)}
+    onChange={value => setColumnColor(props.stateDesig, value)} left={props.left}
+    triggerTabIndex={props.triggerTabIndex} triggerRef={props.triggerRef}
+    returnFocusRef={props.returnFocusRef} />;
 };
-
 export { MapColorPicker };
