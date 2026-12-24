@@ -1,4 +1,4 @@
-import React from "react";
+import { LanguageConfigSection } from "./LanguageConfigSection";
 import { MultipleScreenTextInput } from "./MultipleScreenTextInput";
 import { ConsentPageTextInput } from "./ConsentPageTextInput.js";
 import { AccessControlTextInput } from "./AccessControlTextInput.js";
@@ -21,44 +21,13 @@ import { ProjectLinkingTextInput } from "./ProjectLinkingTextInput.js";
 import { PreventMobileAccess } from "./PreventMobileAccess.js";
 import { useTranslation } from "react-i18next";
 
-const LanguageConfigSections: React.FC = () => {
+const LanguageConfigSections = () => {
   const { t } = useTranslation();
-
-  const ConfigSection: React.FC<{
-    title: string;
-    description: string;
-    icon: React.ReactNode;
-    children: React.ReactNode;
-    variant?: "primary" | "secondary" | "accent";
-  }> = ({ title, description, icon, children }) => {
-    return (
-      <div
-        id="cards"
-        className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden w-[83vw] max-w-[1500px] mb-8"
-      >
-        <div
-          className={`bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6`}
-        >
-          <div className="flex items-center space-x-4">
-            <div className="w-10 h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-              <div className="w-6 h-6 text-white">{icon}</div>
-            </div>
-            <div>
-              <h2 className="text-2xl font-semibold mb-1">{title}</h2>
-              <p className="text-white text-opacity-90 text-sm">
-                {description}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="p-8">{children}</div>
-      </div>
-    );
-  };
 
   // Organize components by categories
   const screenSections = [
     {
+      id: "multiScreenConfigurations",
       title: t("multiScreenConfigurations"),
       description: t("multiScreenConfigurationsSubTitle"),
       icon: (
@@ -72,9 +41,9 @@ const LanguageConfigSections: React.FC = () => {
         </svg>
       ),
       components: [<MultipleScreenTextInput key="multi" />],
-      variant: "primary" as const,
     },
     {
+      id: "preventMobileAccess",
       title: t("preventMobileAccess"),
       description: t("preventMobileAccessSubTitle"),
       icon: (
@@ -88,9 +57,9 @@ const LanguageConfigSections: React.FC = () => {
         </svg>
       ),
       components: [<PreventMobileAccess key="prevent-mobile" />],
-      variant: "secondary" as const,
     },
     {
+      id: "accessAndConsent",
       title: t("accessAndConsent"),
       description: t("accessAndConsentSubTitle"),
       icon: (
@@ -107,9 +76,9 @@ const LanguageConfigSections: React.FC = () => {
         <ConsentPageTextInput key="consent" />,
         <AccessControlTextInput key="access" />,
       ],
-      variant: "secondary" as const,
     },
     {
+      id: "welcomeScreens",
       title: t("welcomeScreens"),
       description: t("welcomeScreensSubTitle"),
       icon: (
@@ -126,9 +95,9 @@ const LanguageConfigSections: React.FC = () => {
         <WelcomeScreenTextInput key="welcome" />,
         <MobileWelcomeScreenTextInput key="mobile-welcome" />,
       ],
-      variant: "primary" as const,
     },
     {
+      id: "presortConfiguration",
       title: t("presortConfiguration"),
       description: t("presortConfigurationSubTitle"),
       icon: (
@@ -145,9 +114,9 @@ const LanguageConfigSections: React.FC = () => {
         <PresortTextInput key="presort" />,
         <MobilePresortTextInput key="mobile-presort" />,
       ],
-      variant: "secondary" as const,
     },
     {
+      id: "refinementProcess",
       title: t("refinementProcess"),
       description: t("refinementProcessSubTitle"),
       icon: (
@@ -164,9 +133,9 @@ const LanguageConfigSections: React.FC = () => {
         <RefineEvaluationsTextInput key="refine" />,
         <MobileRefineEvaluationsTextInput key="mobile-refine" />,
       ],
-      variant: "accent" as const,
     },
     {
+      id: "sortingInterface",
       title: t("sortingInterface"),
       description: t("sortingInterfaceSubTitle"),
       icon: (
@@ -183,9 +152,9 @@ const LanguageConfigSections: React.FC = () => {
         <SortTextInput key="sort" />,
         <MobileSortTextInput key="mobile-sort" />,
       ],
-      variant: "primary" as const,
     },
     {
+      id: "postsortCommentsInterface",
       title: t("postsortCommentsInterface"),
       description: t("postsortCommentsInterfaceSubTitle"),
       icon: (
@@ -202,9 +171,9 @@ const LanguageConfigSections: React.FC = () => {
         <PostsortTextInput key="postsort" />,
         <MobilePostsortTextInput key="mobile-postsort" />,
       ],
-      variant: "secondary" as const,
     },
     {
+      id: "surveyConfiguration",
       title: t("surveyConfiguration"),
       description: t("surveyConfigurationSubTitle"),
       icon: (
@@ -221,9 +190,9 @@ const LanguageConfigSections: React.FC = () => {
         <SurveyTextInput key="survey" />,
         <MobileSurveyTextInput key="mobile-survey" />,
       ],
-      variant: "accent" as const,
     },
     {
+      id: "submissionAndCompletion",
       title: t("submissionAndCompletion"),
       description: t("submissionAndCompletionSubTitle"),
       icon: (
@@ -240,9 +209,9 @@ const LanguageConfigSections: React.FC = () => {
         <SubmitTextInput key="submit" />,
         <MobileSubmitTextInput key="mobile-submit" />,
       ],
-      variant: "primary" as const,
     },
     {
+      id: "errorsAndLinking",
       title: t("errorsAndLinking"),
       description: t("errorsAndLinkingSubTitle"),
       icon: (
@@ -265,26 +234,24 @@ const LanguageConfigSections: React.FC = () => {
         <FailureTextInput key="failure" />,
         <ProjectLinkingTextInput key="linking" />,
       ],
-      variant: "secondary" as const,
     },
   ];
 
   return (
     <div className="flex flex-col items-center text-black justify-center">
-      {screenSections.map((section, index) => (
-        <ConfigSection
-          key={index}
+      {screenSections.map((section) => (
+        <LanguageConfigSection
+          key={section.id}
           title={section.title}
           description={section.description}
           icon={section.icon}
-          variant={section.variant}
         >
           <div className="space-y-6">
-            {section.components.map((component, componentIndex) => (
-              <div key={componentIndex}>{component}</div>
+            {section.components.map((component) => (
+              <div key={component.key}>{component}</div>
             ))}
           </div>
-        </ConfigSection>
+        </LanguageConfigSection>
       ))}
     </div>
   );

@@ -1,18 +1,17 @@
-import React from "react";
 import { LanguageHeader } from "./LanguageHeader";
 import { LanguageConfigSections } from "./LanguageConfigSections";
 import { LanguageConfigEssential } from "./LanguageConfigEssential";
-import { useStore } from "../../globalState/useStore.js";
+import { useStore } from "../../globalState/useStore";
 
-const getLangDisplayAllMode = (state) => state.langDisplayAllMode;
-
-const Language: React.FC = () => {
-  const displayMode = useStore(getLangDisplayAllMode);
+const Language = () => {
+  const isDisplayAllMode = useStore(
+    (state: { langDisplayAllMode: boolean }) => state.langDisplayAllMode,
+  );
 
   return (
     <>
       <LanguageHeader />
-      {displayMode ? <LanguageConfigSections /> : <LanguageConfigEssential />}
+      {isDisplayAllMode ? <LanguageConfigSections /> : <LanguageConfigEssential />}
     </>
   );
 };

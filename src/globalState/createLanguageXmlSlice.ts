@@ -1,4 +1,4 @@
-const createLangXmlSlice = (set) => ({
+const languageDefaults = {
   /*
    ******** 1. MULTIPLE AND FOOTER ****************** */
   btnHelp: "Help",
@@ -115,7 +115,8 @@ const createLangXmlSlice = (set) => ({
   mobileThinHelpModalHead: `Refine Your Evaluations`,
   mobileThinHelpModalText: `During this stage you will be asked to <b></b>review the statements</b> you evaluated and choose those that are most similar or most different from your perspective.<br/><br/>You may need to <b>scroll down</b> to see all of the statements.<br/><br/>To <b>select a statement</b>, tap on the statement container. The color of the statement will change to yellow.<br/><br/>When you have selected the <b>correct number</b> of statements, the "Submit" button will change to <b>blue</b>. <br/><br/>To make it easier to compare the statements, you can <b>reorder</b> them by tapping on the up and down arrows located on the right or left sides of the statement.<br/><br/>You can also <b>move a group</b> of selected statements to the top of the list by <b>long pressing</b> (about 1 second) on the arrows on the right a statement.`,
   mobileThinConditionsOfInstruction: `Refine Your Evaluations`,
-  mobilethinSelectedText: `Selected`,
+  mobilethinSelectedText: `Selected`, // Legacy spelling
+  mobileThinSelectedText: `Selected`,
   mobileThinSubmitButtonText: `Submit`,
   mobileGuidanceModalLeft1Header: `Stage 2 of 5<br/> Refinement Process`,
   mobileGuidanceModalLeft1Text: `Step 2. Next, please look at all of the statements that you evaluated negatively and <b>select</b> those that <b>differ the most</b> from your perspective.<br/><br/>You may need to <b>scroll down</b> to see all of the statements.`,
@@ -259,6 +260,80 @@ const createLangXmlSlice = (set) => ({
   localSaveBeforeDeleteModalHeader: "Delete Disabled",
   localSaveBeforeDeleteModalText: "Save Q sort Data to Disk before deleting.",
   returnToLocalPanelButtonText: "Return to Control Panel",
+};
+
+// These IDs occur in existing exported language XML files, but some no
+// longer have defaults in this slice. Never accept arbitrary global store keys.
+const legacyLanguageIds = [
+  "transferOkModalHeader",
+  "transferOkModalText",
+  "transferFailModalHeader",
+  "transferFailModalText",
+  "fallbackMessage",
+  "fallbackMessage1",
+  "fallbackMessage2",
+  "btnDownload",
+  "linkedProjectMessage",
+  "linkedProjectBtnMessage",
+] as const;
+
+const supportedLanguageIds = new Set<string>([
+  ...Object.keys(languageDefaults),
+  ...legacyLanguageIds,
+]);
+
+// Keep old and new consumers compatible. If a file specifies both names,
+// the current name takes precedence.
+const languageAliases = [
+  ["mobilethinSelectedText", "mobileThinSelectedText"],
+  ["linkedProjectMessage", "linkingFallbackMessage"],
+  ["linkedProjectBtnMessage", "linkingBtnText"],
+] as const;
+
+export type LanguageImportResult = {
+  importedCount: number;
+  ignoredIds: string[];
+};
+
+export type LoadLanguageXml = (
+  entries: Readonly<Record<string, string>>,
+) => LanguageImportResult;
+
+const createLangXmlSlice = (set) => ({
+  ...languageDefaults,
+
+  loadLanguageXml: (entries: Readonly<Record<string, string>>): LanguageImportResult => {
+    const updates: Record<string, string> = {};
+    const ignoredIds: string[] = [];
+    let importedCount = 0;
+
+    for (const [id, text] of Object.entries(entries)) {
+      if (!supportedLanguageIds.has(id)) {
+        ignoredIds.push(id);
+        continue;
+      }
+      if (typeof text !== "string") {
+        throw new TypeError("Language entries must be strings.");
+      }
+      updates[id] = text;
+      importedCount += 1;
+    }
+
+    // Do not mark an empty or entirely unsupported import as successful.
+    if (importedCount === 0) return { importedCount, ignoredIds };
+
+    for (const [legacyId, currentId] of languageAliases) {
+      const value = updates[currentId] ?? updates[legacyId];
+      if (value !== undefined) {
+        updates[currentId] = value;
+        updates[legacyId] = value;
+      }
+    }
+
+    // One state update: no subscriber can see a partially imported file.
+    set(() => ({ ...updates, isLanguageXmlLoaded: true }));
+    return { importedCount, ignoredIds };
+  },
 
   /*
    ******** GENERIC STATE CHANGE  ****************** */
