@@ -1,29 +1,15 @@
-import React, { useEffect, useState } from "react";
-import ReactHtmlParser from "html-react-parser";
-import { decodeHTML } from "../utils/decodeHTML";
+import React from "react";
+import { parseSurveyHtml } from "./SurveyQuestionContainer";
 
-const SurveyInformationElement = (props) => {
-  let infoText = "";
-  if (typeof props.opts.note === "string") {
-    infoText = ReactHtmlParser(decodeHTML(props.opts.note));
-  }
-
-  const [color, setColor] = useState(props.opts.bg);
-
-  useEffect(() => {
-    setColor(props.opts.bg);
-  }, [props.opts.bg]);
-
+export default function SurveyInformationElement({ opts = {} }) {
   return (
-    <div className="w-10/12 p-[20px] max-w[1300px] bg-[whitesmoke] outline outline-1 outline-gray-300 outline-none mt-0">
+    <div className="w-full max-w-[1300px] bg-[whitesmoke] p-3 sm:w-10/12 sm:p-5">
       <div
-        className={`flex w-12/12 max-w-[1300px] p-2 items-center justify-center min-h-[30px] rounded-md border border-1 border-gray-300 outline-none mt-2`}
-        style={{ backgroundColor: color }}
+        className="mt-2 flex min-h-[30px] w-full items-center justify-center rounded-md border border-gray-300 p-2 break-words"
+        style={{ backgroundColor: opts.bg }}
       >
-        <div className={`flex items-center bg-[${color}`}>{infoText}</div>
+        {parseSurveyHtml(opts.note)}
       </div>
     </div>
   );
-};
-
-export default SurveyInformationElement;
+}

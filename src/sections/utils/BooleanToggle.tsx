@@ -8,7 +8,10 @@ interface BooleanToggleProps {
   value: boolean;
   onChange: (value: boolean) => void;
   className?: string;
+  disabled?: boolean;
 }
+
+const OPTIONS = [true, false] as const;
 
 const BooleanToggle: React.FC<BooleanToggleProps> = ({
   label,
@@ -16,6 +19,7 @@ const BooleanToggle: React.FC<BooleanToggleProps> = ({
   value,
   onChange,
   className,
+  disabled = false,
 }) => {
   const { t } = useTranslation();
 
@@ -23,30 +27,49 @@ const BooleanToggle: React.FC<BooleanToggleProps> = ({
     <div
       role="radiogroup"
       aria-label={label}
-      className={clsx("flex flex-row h-[60px] items-center gap-5", className)}
+      aria-disabled={disabled}
+      className={clsx(
+        "flex min-h-[60px] flex-row flex-wrap items-center gap-5",
+        className,
+      )}
     >
-      <span>{label}</span>
-      {[true, false].map((option) => (
-        <label
-          key={String(option)}
-          className={clsx(
-            "px-4 py-2 rounded-md select-none cursor-pointer",
-            "focus-within:ring-2 focus-within:ring-blue-700 focus-within:ring-offset-2",
-            value === option
-              ? "bg-blue-500 text-white hover:bg-opacity-50"
-              : "text-zinc-600 outline outline-1 outline-zinc-600 hover:bg-blue-500 hover:text-white hover:opacity-70",
-          )}
-        >
-          <input
-            type="radio"
-            className="sr-only"
-            name={name}
-            checked={value === option}
-            onChange={() => onChange(option)}
-          />
-          {t(String(option))}
-        </label>
-      ))}
+      <span className={clsx(disabled && "text-slate-400")}>{label}</span>
+      {OPTIONS.map((option) => {
+        const selected = value === option;
+
+        return (
+          <label
+            key={String(option)}
+            className={clsx(
+              "px-4 py-2 rounded-md select-none",
+              "focus-within:ring-2 focus-within:ring-blue-700 focus-within:ring-offset-2",
+              selected
+                ? "bg-blue-500 text-white"
+                : "text-zinc-600 outline outline-1 outline-zinc-600",
+              disabled
+                ? "cursor-not-allowed opacity-50"
+                : selected
+                  ? "cursor-pointer hover:bg-opacity-50"
+                  : "cursor-pointer hover:bg-blue-500 hover:text-white hover:opacity-70",
+            )}
+          >
+            <input
+              type="radio"
+              className="sr-only"
+              name={name}
+              value={String(option)}
+              checked={selected}
+              disabled={disabled}
+              onChange={() => {
+                if (!disabled) {
+                  onChange(option);
+                }
+              }}
+            />
+            {t(String(option))}
+          </label>
+        );
+      })}
     </div>
   );
 };
