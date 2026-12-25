@@ -16,7 +16,9 @@ import { SurveyTextInput } from "./SurveyTextInput.js";
 import { MobileSurveyTextInput } from "./MobileSurveyTextInput.js";
 import { SubmitTextInput } from "./SubmitTextInput.js";
 import { MobileSubmitTextInput } from "./MobileSubmitTextInput.js";
+import { GoodbyeTextInput } from "./GoodbyeTextInput";
 import { FailureTextInput } from "./EmailTextInput.js";
+import { MobileFallbackTextInput } from "./MobileFallbackTextInput";
 import { ProjectLinkingTextInput } from "./ProjectLinkingTextInput.js";
 import { PreventMobileAccess } from "./PreventMobileAccess.js";
 import { useTranslation } from "react-i18next";
@@ -208,6 +210,7 @@ const LanguageConfigSections = () => {
       components: [
         <SubmitTextInput key="submit" />,
         <MobileSubmitTextInput key="mobile-submit" />,
+        <GoodbyeTextInput key="goodbye" />,
       ],
     },
     {
@@ -232,6 +235,7 @@ const LanguageConfigSections = () => {
       ),
       components: [
         <FailureTextInput key="failure" />,
+        <MobileFallbackTextInput key="mobile-fallback" />,
         <ProjectLinkingTextInput key="linking" />,
       ],
     },

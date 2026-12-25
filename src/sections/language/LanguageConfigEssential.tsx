@@ -7,6 +7,7 @@ import { SortTextInput } from "./SortTextInput.js";
 import { MobileSortTextInput } from "./MobileSortTextInput.js";
 import { PreventMobileAccess } from "./PreventMobileAccess.js";
 import { FailureTextInput } from "./EmailTextInput.js";
+import { MobileFallbackTextInput } from "./MobileFallbackTextInput";
 import { ProjectLinkingTextInput } from "./ProjectLinkingTextInput.js";
 import { useTranslation } from "react-i18next";
 
@@ -122,6 +123,7 @@ const LanguageConfigEssential = () => {
       ),
       components: [
         <FailureTextInput key="failure" />,
+        <MobileFallbackTextInput key="mobile-fallback" />,
         <ProjectLinkingTextInput key="linking" />,
       ],
     },

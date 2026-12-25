@@ -93,10 +93,6 @@ const clearSection = (section: string) => {
   if (section === "mobileWelcomeClear") {
     selectorArray = [
       "mobileWelcomeText",
-      "mobileWelcomeHelpModalHead",
-      "mobileWelcomeHelpModalText",
-      "btnNextMobileWelcome",
-      "btnHelpMobileWelcome",
     ];
 
     clearFields(selectorArray);
@@ -130,16 +126,15 @@ const clearSection = (section: string) => {
   // section 7
   if (section === "mobilePresortClear") {
     selectorArray = [
+      "mobilePresortHelpModalHead",
+      "mobilePresortHelpModalText",
       "mobilePresortConditionsOfInstruction",
       "mobilePresortCompletedLabel",
       "mobilePresortAssignLeft",
       "mobilePresortAssignRight",
       "mobilePresortRedoModalHead",
-      "mobilePresortRedoModalText",
       "mobilePresortRedoModalConfirmButton",
       "mobilePresortEvaluationsComplete",
-      "mobilePresortHelpModalHead",
-      "mobilePresortHelpModalText",
       "mobilePresortFinishedModalHead",
       "mobilePresortFinishedModalText",
       "mobilePresortPreventNavModalHead",
@@ -196,7 +191,6 @@ const clearSection = (section: string) => {
       "mobileThinPreventNavModalHead",
       "mobileThinPreventNavModalText",
       "mobileThinProcessCompleteMessage",
-      "moveTopMobileText",
     ];
 
     clearFields(selectorArray);
@@ -228,7 +222,6 @@ const clearSection = (section: string) => {
       "mobileSortSwapModalHead",
       "mobileSortSwapModalConfirmButton",
       "mobileSortSwapModalSuccessMessage",
-      "mobileSortSwapModalText",
     ];
 
     clearFields(selectorArray);
@@ -287,32 +280,39 @@ const clearSection = (section: string) => {
     clearFields(selectorArray);
   }
 
-  // section 16
+  // XML section 17
   if (section === "submitClear") {
     selectorArray = [
       "transferHead",
       "transferTextAbove",
       "btnTransfer",
       "transferTextBelow",
-      "goodbyeMessage",
       "fallbackMessage1",
-      "fallbackMessage2",
+      "transferOkModalHeader",
+      "transferOkModalText",
+      "transferFailModalHeader",
+      "transferFailModalText",
+      "fallbackMessage",
+      "btnDownload",
     ];
 
     clearFields(selectorArray);
   }
 
-  // section 17
+  // XML section 18
   if (section === "mobileSubmitClear") {
-    selectorArray = ["mobileSortTitleBar"];
+    selectorArray = [
+      "mobileSortTitleBar",
+      "checkInternetMessage",
+    ];
 
     clearFields(selectorArray);
   }
 
-  // section 18
+  // XML section 20
   if (section === "emailClear") {
     selectorArray = [
-      "checkInternetMessage",
+      "fallbackMessage2",
       "unableToConnect",
       "submitFailMessage2",
       "clipboardResults",
@@ -322,22 +322,74 @@ const clearSection = (section: string) => {
       "submitFailMessage3",
       "downloadResultsButtonText",
       "emailSubjectText",
-      "defaultEmailClientFail",
-      "clipboardEmail",
-      "emailBodyMessage",
     ];
 
     clearFields(selectorArray);
   }
 
-  // section 19
+  // XML section 22
   if (section === "linkingClear") {
-    selectorArray = ["linkingFallbackMessage", "linkingBtnText"];
+    selectorArray = [
+      "linkingFallbackMessage",
+      "linkingBtnText",
+    ];
 
     clearFields(selectorArray);
   }
 
-  // section 20
+  // XML section 19
+  if (section === "goodbyeClear") {
+    selectorArray = [
+      "goodbyeMessage",
+    ];
+
+    clearFields(selectorArray);
+  }
+
+  // XML section 21
+  if (section === "mobileFallbackClear") {
+    selectorArray = [
+      "recoveryIntro",
+      "mobileDownloadResultsButtonText",
+      "alternativeMethod1",
+      "recoveryShareStep1",
+      "recoveryEmailCopied",
+      "recoveryShareStep2",
+      "recoveryShareStepsHint",
+      "alternativeMethod2",
+      "mobileClipboardResults",
+      "recoveryOpenEmail",
+      "recoveryPasteHint",
+      "recoveryKeepPageOpen",
+    ];
+
+    clearFields(selectorArray);
+  }
+
+  // XML section 23 (programmatic only)
+  if (section === "errorMessagesClear") {
+    selectorArray = [
+      "submissionUncertainHeading",
+      "recoveryUncertainNotice",
+      "recoveryNoResults",
+      "recoveryDownloadRequested",
+      "downloadRecoveryError",
+      "recoverySendEmail",
+      "recoveryPrefilledEmailHint",
+      "recoveryShareFile",
+      "recoveryShareHint",
+      "recoveryShareReturned",
+      "recoveryShareError",
+      "recoveryResultsCopied",
+      "recoveryEmailOpened",
+      "invalidResearcherEmail",
+      "recoveryEmailUnavailable",
+    ];
+
+    clearFields(selectorArray);
+  }
+
+  // XML section 24 (programmatic only)
   if (section === "localClear") {
     selectorArray = [
       "localHeader",
@@ -357,7 +409,7 @@ const clearSection = (section: string) => {
     clearFields(selectorArray);
   }
 
-  // section 21
+  // XML section 24 (programmatic only)
   if (section === "localSubmitClear") {
     selectorArray = [
       "localSaveDataButton",

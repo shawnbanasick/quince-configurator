@@ -12,8 +12,8 @@ const fields = [
   { name: "welcomeText", labelKey: "welcomeText", height: 150, highlight: true },
   { name: "landingHelpModalHead", labelKey: "landingHelpModalHead" },
   { name: "landingHelpModalText", labelKey: "landingHelpModalText", height: 150, highlight: true },
-  { name: "btnNextLanding", labelKey: "btnNextLanding" },
   { name: "btnHelpLanding", labelKey: "btnHelpLanding" },
+  { name: "btnNextLanding", labelKey: "btnNextLanding" },
 ] satisfies readonly LanguageField[];
 
 const WelcomeScreenTextInput = () => (

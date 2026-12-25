@@ -811,5 +811,19 @@
   "*** Dec 2026 update ***": "*** Dec 2026 update ***",
   "errorNeedTwoOptions": "Please enter at least two entries, separated by ;;;",
   "show": "Show",
-  "hide": "Hide"
+  "hide": "Hide",
+  "fallbackMessage1": "Device Ofline Message",
+  "fallbackMessage2": "Still Offline / Alternative Submission Message",
+  "recoveryIntro": "Recovery Introduction",
+  "mobileDownloadResultsButtonText": "Mobile Download Results Button",
+  "alternativeMethod1": "Alternative Method 1",
+  "recoveryShareStep1": "Copy Email Address Step",
+  "recoveryEmailCopied": "Email Address Copied",
+  "recoveryShareStep2": "Share Button Step",
+  "recoveryShareStepsHint": "Share Instructions",
+  "alternativeMethod2": "Alternative Method 2",
+  "mobileClipboardResults": "Copy Results Step",
+  "recoveryOpenEmail": "Open Email Draft Step",
+  "recoveryPasteHint": "Paste and Send Instructions",
+  "recoveryKeepPageOpen": "Keep Page Open Notice"
 }

@@ -6,13 +6,13 @@ const referenceImages = [
 ];
 
 const fields = [
-  { name: "linkingFallbackMessage", labelKey: "linkingFallbackMessage" },
-  { name: "linkingBtnText", labelKey: "linkingBtnText" },
+  { name: "linkingFallbackMessage", fieldNumber: "22-1", labelKey: "linkingFallbackMessage" },
+  { name: "linkingBtnText", fieldNumber: "22-2", labelKey: "linkingBtnText" },
 ] satisfies readonly LanguageField[];
 
 const ProjectLinkingTextInput = () => (
   <LanguageTextSection
-    sectionNumber={20}
+    sectionNumber={22}
     titleKey="projectLinkingScreen"
     defaultsId="linkingDef"
     clearId="linkingClear"

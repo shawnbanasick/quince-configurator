@@ -132,10 +132,6 @@ const showSectionDefaults = (section: string) => {
   if (section === "mobileWelcomeDef") {
     selectorArray = [
       "mobileWelcomeText",
-      "mobileWelcomeHelpModalHead",
-      "mobileWelcomeHelpModalText",
-      "btnNextMobileWelcome",
-      "btnHelpMobileWelcome",
     ];
 
     setDefaults(selectorArray);
@@ -169,16 +165,15 @@ const showSectionDefaults = (section: string) => {
   // section 7
   if (section === "mobilePresortDef") {
     selectorArray = [
+      "mobilePresortHelpModalHead",
+      "mobilePresortHelpModalText",
       "mobilePresortConditionsOfInstruction",
       "mobilePresortCompletedLabel",
       "mobilePresortAssignLeft",
       "mobilePresortAssignRight",
       "mobilePresortRedoModalHead",
-      "mobilePresortRedoModalText",
       "mobilePresortRedoModalConfirmButton",
       "mobilePresortEvaluationsComplete",
-      "mobilePresortHelpModalHead",
-      "mobilePresortHelpModalText",
       "mobilePresortFinishedModalHead",
       "mobilePresortFinishedModalText",
       "mobilePresortPreventNavModalHead",
@@ -235,7 +230,6 @@ const showSectionDefaults = (section: string) => {
       "mobileThinPreventNavModalHead",
       "mobileThinPreventNavModalText",
       "mobileThinProcessCompleteMessage",
-      "moveTopMobileText",
     ];
 
     setDefaults(selectorArray);
@@ -267,7 +261,6 @@ const showSectionDefaults = (section: string) => {
       "mobileSortSwapModalHead",
       "mobileSortSwapModalConfirmButton",
       "mobileSortSwapModalSuccessMessage",
-      "mobileSortSwapModalText",
     ];
 
     setDefaults(selectorArray);
@@ -326,32 +319,39 @@ const showSectionDefaults = (section: string) => {
     setDefaults(selectorArray);
   }
 
-  // section 16
+  // XML section 17
   if (section === "submitDef") {
     selectorArray = [
       "transferHead",
       "transferTextAbove",
       "btnTransfer",
       "transferTextBelow",
-      "goodbyeMessage",
       "fallbackMessage1",
-      "fallbackMessage2",
+      "transferOkModalHeader",
+      "transferOkModalText",
+      "transferFailModalHeader",
+      "transferFailModalText",
+      "fallbackMessage",
+      "btnDownload",
     ];
 
     setDefaults(selectorArray);
   }
 
-  // section 17
+  // XML section 18
   if (section === "mobileSubmitDef") {
-    selectorArray = ["mobileSortTitleBar"];
+    selectorArray = [
+      "mobileSortTitleBar",
+      "checkInternetMessage",
+    ];
 
     setDefaults(selectorArray);
   }
 
-  // section 18
+  // XML section 20
   if (section === "emailDef") {
     selectorArray = [
-      "checkInternetMessage",
+      "fallbackMessage2",
       "unableToConnect",
       "submitFailMessage2",
       "clipboardResults",
@@ -361,22 +361,74 @@ const showSectionDefaults = (section: string) => {
       "submitFailMessage3",
       "downloadResultsButtonText",
       "emailSubjectText",
-      "defaultEmailClientFail",
-      "clipboardEmail",
-      "emailBodyMessage",
     ];
 
     setDefaults(selectorArray);
   }
 
-  // section 19
+  // XML section 22
   if (section === "linkingDef") {
-    selectorArray = ["linkingFallbackMessage", "linkingBtnText"];
+    selectorArray = [
+      "linkingFallbackMessage",
+      "linkingBtnText",
+    ];
 
     setDefaults(selectorArray);
   }
 
-  // section 20
+  // XML section 19
+  if (section === "goodbyeDef") {
+    selectorArray = [
+      "goodbyeMessage",
+    ];
+
+    setDefaults(selectorArray);
+  }
+
+  // XML section 21
+  if (section === "mobileFallbackDef") {
+    selectorArray = [
+      "recoveryIntro",
+      "mobileDownloadResultsButtonText",
+      "alternativeMethod1",
+      "recoveryShareStep1",
+      "recoveryEmailCopied",
+      "recoveryShareStep2",
+      "recoveryShareStepsHint",
+      "alternativeMethod2",
+      "mobileClipboardResults",
+      "recoveryOpenEmail",
+      "recoveryPasteHint",
+      "recoveryKeepPageOpen",
+    ];
+
+    setDefaults(selectorArray);
+  }
+
+  // XML section 23 (programmatic only)
+  if (section === "errorMessagesDef") {
+    selectorArray = [
+      "submissionUncertainHeading",
+      "recoveryUncertainNotice",
+      "recoveryNoResults",
+      "recoveryDownloadRequested",
+      "downloadRecoveryError",
+      "recoverySendEmail",
+      "recoveryPrefilledEmailHint",
+      "recoveryShareFile",
+      "recoveryShareHint",
+      "recoveryShareReturned",
+      "recoveryShareError",
+      "recoveryResultsCopied",
+      "recoveryEmailOpened",
+      "invalidResearcherEmail",
+      "recoveryEmailUnavailable",
+    ];
+
+    setDefaults(selectorArray);
+  }
+
+  // XML section 24 (programmatic only)
   if (section === "localDef") {
     selectorArray = [
       "localHeader",
@@ -396,7 +448,7 @@ const showSectionDefaults = (section: string) => {
     setDefaults(selectorArray);
   }
 
-  // section 21
+  // XML section 24 (programmatic only)
   if (section === "localSubmitDef") {
     selectorArray = [
       "localSaveDataButton",

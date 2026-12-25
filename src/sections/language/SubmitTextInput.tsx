@@ -10,13 +10,66 @@ const referenceImages = [
 ];
 
 const fields = [
-  { name: "transferHead", labelKey: "transferHead" },
-  { name: "transferTextAbove", labelKey: "transferTextAbove", height: 150 },
-  { name: "btnTransfer", labelKey: "btnTransfer" },
-  { name: "transferTextBelow", labelKey: "transferTextBelow", height: 150 },
-  { name: "goodbyeMessage", labelKey: "goodbyeMessage", height: 150 },
-  { name: "fallbackMessage1", labelKey: "fallbackMessage1", labelFallback: "Device Offline Message", height: 100 },
-  { name: "fallbackMessage2", labelKey: "fallbackMessage2", labelFallback: "Still Offline / Alternative Submission Message", height: 100 },
+  { name: "transferHead", fieldNumber: "17-1", labelKey: "transferHead" },
+  {
+    name: "transferTextAbove",
+    fieldNumber: "17-2",
+    labelKey: "transferTextAbove",
+    height: 100,
+  },
+  { name: "btnTransfer", fieldNumber: "17-3", labelKey: "btnTransfer" },
+  {
+    name: "transferTextBelow",
+    fieldNumber: "17-4",
+    labelKey: "transferTextBelow",
+    height: 100,
+  },
+  {
+    name: "fallbackMessage1",
+    fieldNumber: "17-5",
+    labelKey: "fallbackMessage1",
+    labelFallback: "Device Offline Message",
+    height: 100,
+  },
+  // {
+  //   name: "transferOkModalHeader",
+  //   fieldNumber: "17-6",
+  //   labelKey: "transferOkModalHeader",
+  //   labelFallback: "Submission Success Title",
+  // },
+  // {
+  //   name: "transferOkModalText",
+  //   fieldNumber: "17-7",
+  //   labelKey: "transferOkModalText",
+  //   labelFallback: "Submission Success Message",
+  //   height: 120,
+  // },
+  // {
+  //   name: "transferFailModalHeader",
+  //   fieldNumber: "17-8",
+  //   labelKey: "transferFailModalHeader",
+  //   labelFallback: "Submission Failure Title",
+  // },
+  // {
+  //   name: "transferFailModalText",
+  //   fieldNumber: "17-9",
+  //   labelKey: "transferFailModalText",
+  //   labelFallback: "Submission Failure Message",
+  //   height: 120,
+  // },
+  // {
+  //   name: "fallbackMessage",
+  //   fieldNumber: "17-10",
+  //   labelKey: "fallbackMessage",
+  //   labelFallback: "Alternative Submission Instructions",
+  //   height: 120,
+  // },
+  {
+    name: "btnDownload",
+    fieldNumber: "17-6",
+    labelKey: "btnDownload",
+    labelFallback: "Download Button",
+  },
 ] satisfies readonly LanguageField[];
 
 const SubmitTextInput = () => (

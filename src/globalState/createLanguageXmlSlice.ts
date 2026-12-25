@@ -69,6 +69,34 @@ const createLangXmlSlice = (set) => ({
     set(() => ({ mobileSortSwapModalSuccessMessage: value }));
   },
 
+  setRecoveryIntro: (value: string) => set(() => ({ recoveryIntro: value })),
+  setMobileDownloadResultsButtonText: (value: string) => set(() => ({ mobileDownloadResultsButtonText: value })),
+  setAlternativeMethod1: (value: string) => set(() => ({ alternativeMethod1: value })),
+  setRecoveryShareStep1: (value: string) => set(() => ({ recoveryShareStep1: value })),
+  setRecoveryEmailCopied: (value: string) => set(() => ({ recoveryEmailCopied: value })),
+  setRecoveryShareStep2: (value: string) => set(() => ({ recoveryShareStep2: value })),
+  setRecoveryShareStepsHint: (value: string) => set(() => ({ recoveryShareStepsHint: value })),
+  setAlternativeMethod2: (value: string) => set(() => ({ alternativeMethod2: value })),
+  setMobileClipboardResults: (value: string) => set(() => ({ mobileClipboardResults: value })),
+  setRecoveryOpenEmail: (value: string) => set(() => ({ recoveryOpenEmail: value })),
+  setRecoveryPasteHint: (value: string) => set(() => ({ recoveryPasteHint: value })),
+  setRecoveryKeepPageOpen: (value: string) => set(() => ({ recoveryKeepPageOpen: value })),
+  setSubmissionUncertainHeading: (value: string) => set(() => ({ submissionUncertainHeading: value })),
+  setRecoveryUncertainNotice: (value: string) => set(() => ({ recoveryUncertainNotice: value })),
+  setRecoveryNoResults: (value: string) => set(() => ({ recoveryNoResults: value })),
+  setRecoveryDownloadRequested: (value: string) => set(() => ({ recoveryDownloadRequested: value })),
+  setDownloadRecoveryError: (value: string) => set(() => ({ downloadRecoveryError: value })),
+  setRecoverySendEmail: (value: string) => set(() => ({ recoverySendEmail: value })),
+  setRecoveryPrefilledEmailHint: (value: string) => set(() => ({ recoveryPrefilledEmailHint: value })),
+  setRecoveryShareFile: (value: string) => set(() => ({ recoveryShareFile: value })),
+  setRecoveryShareHint: (value: string) => set(() => ({ recoveryShareHint: value })),
+  setRecoveryShareReturned: (value: string) => set(() => ({ recoveryShareReturned: value })),
+  setRecoveryShareError: (value: string) => set(() => ({ recoveryShareError: value })),
+  setRecoveryResultsCopied: (value: string) => set(() => ({ recoveryResultsCopied: value })),
+  setRecoveryEmailOpened: (value: string) => set(() => ({ recoveryEmailOpened: value })),
+  setInvalidResearcherEmail: (value: string) => set(() => ({ invalidResearcherEmail: value })),
+  setRecoveryEmailUnavailable: (value: string) => set(() => ({ recoveryEmailUnavailable: value })),
+
   setFallbackMessage1: (value: string) => set(() => ({ fallbackMessage1: value })),
   setFallbackMessage2: (value: string) => set(() => ({ fallbackMessage2: value })),
 
@@ -450,19 +478,22 @@ const createLangXmlSlice = (set) => ({
   setTransferTextBelow: (value) => {
     set(() => ({ transferTextBelow: value }));
   },
-  setTransferOkModalHeader: (value) => {
+  setTransferOkModalHeader: (value: string) => {
     set(() => ({ transferOkModalHeader: value }));
   },
-  setTransferOkModalText: (value) => {
+  setTransferOkModalText: (value: string) => {
     set(() => ({ transferOkModalText: value }));
   },
-  setTransferFailModalHeader: (value) => {
+  setTransferFailModalHeader: (value: string) => {
     set(() => ({ transferFailModalHeader: value }));
   },
-  setTransferFailModalText: (value) => {
+  setTransferFailModalText: (value: string) => {
     set(() => ({ transferFailModalText: value }));
   },
-  setBtnDownload: (value) => {
+  setFallbackMessage: (value: string) => {
+    set(() => ({ fallbackMessage: value }));
+  },
+  setBtnDownload: (value: string) => {
     set(() => ({ btnDownload: value }));
   },
   setGoodbyeMessage: (value) => {

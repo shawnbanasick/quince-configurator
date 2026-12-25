@@ -6,7 +6,8 @@ const referenceImages = [
 ];
 
 const fields = [
-  { name: "mobileSortTitleBar", labelKey: "mobileSortTitleBar" },
+  { name: "mobileSortTitleBar", fieldNumber: "18-1", labelKey: "mobileSortTitleBar" },
+  { name: "checkInternetMessage", fieldNumber: "18-2", labelKey: "checkInternetMessage", labelFallback: "Internet Connection Error", height: 100 },
 ] satisfies readonly LanguageField[];
 
 const MobileSubmitTextInput = () => (

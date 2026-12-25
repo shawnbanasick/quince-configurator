@@ -6,11 +6,7 @@ const referenceImages = [
 ];
 
 const fields = [
-  { name: "mobileWelcomeText", labelKey: "mobileWelcomeText", height: 150, highlight: true },
-  { name: "mobileWelcomeHelpModalHead", labelKey: "mobileWelcomeHelpModalHead", labelFallback: "Mobile Welcome Help Title" },
-  { name: "mobileWelcomeHelpModalText", labelKey: "mobileWelcomeHelpModalText", labelFallback: "Mobile Welcome Help Text", height: 150 },
-  { name: "btnNextMobileWelcome", labelKey: "btnNextMobileWelcome", labelFallback: "Mobile Welcome Continue Button" },
-  { name: "btnHelpMobileWelcome", labelKey: "btnHelpMobileWelcome", labelFallback: "Mobile Welcome Help Button" },
+  { name: "mobileWelcomeText", fieldNumber: "6-1", labelKey: "mobileWelcomeText", height: 150, highlight: true },
 ] satisfies readonly LanguageField[];
 
 const MobileWelcomeScreenTextInput = () => (

@@ -12,15 +12,14 @@ const referenceImages = [
 ];
 
 const fields = [
-  { name: "mobileSortHelpModalHead", labelKey: "mobileSortHelpModalHead" },
-  { name: "mobileSortHelpModalText", labelKey: "mobileSortHelpModalText", height: 150 },
-  { name: "mobileSortConditionsOfInstruction", labelKey: "mobileSortConditionsOfInstruction", height: 60, highlight: true },
-  { name: "mobileSortScrollBottomModalHead", labelKey: "mobileSortScrollBottomModalHead" },
-  { name: "mobileSortScrollBottomModalText", labelKey: "mobileSortScrollBottomModalText", height: 80 },
-  { name: "mobileSortSwapModalHead", labelKey: "mobileSortSwapModalHead" },
-  { name: "mobileSortSwapModalConfirmButton", labelKey: "mobileSortSwapModalConfirmButton" },
-  { name: "mobileSortSwapModalSuccessMessage", labelKey: "mobileSortSwapModalSuccessMessage" },
-  { name: "mobileSortSwapModalText", labelKey: "mobileSortSwapModalText", labelFallback: "Swap Confirmation Message", height: 80 },
+  { name: "mobileSortHelpModalHead", fieldNumber: "12-1", labelKey: "mobileSortHelpModalHead" },
+  { name: "mobileSortHelpModalText", fieldNumber: "12-2", labelKey: "mobileSortHelpModalText", height: 150 },
+  { name: "mobileSortConditionsOfInstruction", fieldNumber: "12-3", labelKey: "mobileSortConditionsOfInstruction", height: 60, highlight: true },
+  { name: "mobileSortScrollBottomModalHead", fieldNumber: "12-4", labelKey: "mobileSortScrollBottomModalHead" },
+  { name: "mobileSortScrollBottomModalText", fieldNumber: "12-5", labelKey: "mobileSortScrollBottomModalText", height: 80 },
+  { name: "mobileSortSwapModalHead", fieldNumber: "12-6", labelKey: "mobileSortSwapModalHead" },
+  { name: "mobileSortSwapModalConfirmButton", fieldNumber: "12-7", labelKey: "mobileSortSwapModalConfirmButton" },
+  { name: "mobileSortSwapModalSuccessMessage", fieldNumber: "12-8", labelKey: "mobileSortSwapModalSuccessMessage" },
 ] satisfies readonly LanguageField[];
 
 const MobileSortTextInput = () => (
