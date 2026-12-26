@@ -1,12 +1,12 @@
 import { LanguageTextSection, type LanguageField } from "./LanguageTextSection";
-import submit1 from "../../assets/images/submit-1.png";
-import submit2 from "../../assets/images/submit-2.png";
-import submit3 from "../../assets/images/submit-3.png";
+import submit1 from "../../assets/images/desktopSubmit.png";
+import submit2 from "../../assets/images/desktopWarning.png";
+// import submit3 from "../../assets/images/submit-3.png";
 
 const referenceImages = [
   { src: submit1, height: 600 },
   { src: submit2, height: 600 },
-  { src: submit3, height: 600 },
+  // { src: submit3, height: 600 },
 ];
 
 const fields = [

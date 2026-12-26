@@ -1,5 +1,7 @@
 import { LanguageTextSection, type LanguageField } from "./LanguageTextSection";
+import submit3 from "../../assets/images/goodbyeMessage.png";
 
+const referenceImages = [{ src: submit3, height: 600 }];
 const fields = [
   {
     name: "goodbyeMessage",
@@ -18,6 +20,7 @@ const GoodbyeTextInput = () => (
     defaultsId="goodbyeDef"
     clearId="goodbyeClear"
     fields={fields}
+    referenceImages={referenceImages}
   />
 );
 

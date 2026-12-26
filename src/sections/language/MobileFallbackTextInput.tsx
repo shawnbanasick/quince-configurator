@@ -1,4 +1,11 @@
 import { LanguageTextSection, type LanguageField } from "./LanguageTextSection";
+import fallback1 from "../../assets/images/mobileNoConnection1.png";
+import fallback2 from "../../assets/images/mobileNoConnection2.png";
+
+const referenceImages = [
+  { src: fallback1, height: 600 },
+  { src: fallback2, height: 600 },
+];
 
 const fields = [
   {
@@ -87,6 +94,7 @@ const MobileFallbackTextInput = () => (
     defaultsId="mobileFallbackDef"
     clearId="mobileFallbackClear"
     fields={fields}
+    referenceImages={referenceImages}
   />
 );
 
