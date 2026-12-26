@@ -41,12 +41,13 @@ export interface QSortRecord {
   presortTrace: string; // kept as the raw "id*category*value|..." string, unparsed
   columns: Record<string, ColumnEntry[]>;
   itemNums: Record<string, ItemNumValue>;
+  rawItemNums?: Record<string, string>; // exact survey payloads for Word
 }
 
 export type RawQSortRecord = Record<string, string>;
 
 function parseLabeled(str: string): { label: string; value: string } | null {
-  const m = str.match(/^\(([^)]+)\):\s*(.*)$/);
+  const m = str.match(/^[ \t]*\(([^)]+)\):[ \t]?([\s\S]*)$/);
   if (m) return { label: m[1], value: m[2] };
   return null;
 }
@@ -57,12 +58,17 @@ function toNullable(v: string): string | null {
 
 // Turns "1,2,3" -> [1,2,3], "2" -> 2, "info - n.a." -> "info - n.a." (left as string)
 function coerceItemNumValue(value: string): ItemNumValue {
-  if (/^[\d,]+$/.test(value)) {
+  if (/^(?:0|[1-9]\d*)(?:,(?:0|[1-9]\d*))*$/.test(value) && value.split(",").every(v=>Number.isSafeInteger(Number(v)))) {
     return value.includes(",") ? value.split(",").map(Number) : Number(value);
   }
   return value;
 }
 
+function parsePresortCount(value:string):number {
+  const count=Number(value);
+  if(!/^\d+$/.test(value)||!Number.isSafeInteger(count))throw new Error("Invalid presort count");
+  return count;
+}
 export function parseQSortRecord(raw: RawQSortRecord): QSortRecord {
   const result: QSortRecord = {
     id: raw.id,
@@ -73,14 +79,17 @@ export function parseQSortRecord(raw: RawQSortRecord): QSortRecord {
     presortTrace: "",
     columns: {},
     itemNums: {},
+    rawItemNums: {},
   };
 
+  let seenSort = false;
   for (const [key, str] of Object.entries(raw)) {
     if (key === "id") continue;
     const parsed = parseLabeled(str);
 
     if (parsed) {
-      const { label, value } = parsed;
+      const { label } = parsed;
+      const value = parsed.value.trim();
 
       switch (label) {
         case "projectName":
@@ -114,23 +123,23 @@ export function parseQSortRecord(raw: RawQSortRecord): QSortRecord {
           break;
         }
         case "numPos":
-          result.counts.pos = Number(value);
+          if(value) result.counts.pos = parsePresortCount(value);
           break;
         case "numNeu":
-          result.counts.neu = Number(value);
+          if(value) result.counts.neu = parsePresortCount(value);
           break;
         case "numNeg":
-          result.counts.neg = Number(value);
+          if(value) result.counts.neg = parsePresortCount(value);
           break;
         case "pos":
         case "neu":
         case "neg":
-          result.items[label as "pos" | "neu" | "neg"] = value
-            .replace(/s/gi, "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .map(Number);
+          if(value) {
+            const tokens=value.split(",").map(v=>v.trim());
+            if(tokens[tokens.length-1]==="")tokens.pop(); // existing trailing-comma format
+            if(tokens.some(v=>!/^s?\d+$/i.test(v)||!Number.isSafeInteger(Number(v.replace(/^s/i,"")))))throw new Error("Invalid presort statement");
+            result.items[label as "pos" | "neu" | "neg"]=tokens.map(v=>Number(v.replace(/^s/i,"")));
+          }
           break;
         default:
           // Nested-label fields (column4/columnN4) are handled below since
@@ -141,10 +150,13 @@ export function parseQSortRecord(raw: RawQSortRecord): QSortRecord {
     }
 
     if (str.startsWith("sort:")) {
-      result.sort = str
-        .replace(/^sort:\s*/, "")
-        .split("|")
-        .map(Number);
+      if (seenSort) throw new Error("Duplicate Q-sort field");
+      seenSort = true;
+      const tokens = str.slice(5).split("|").map(v=>v.trim());
+      if (tokens.some(v=>! /^[+-]?\d+$/.test(v)||!Number.isSafeInteger(Number(v)))) {
+        throw new Error("Invalid Q-sort score");
+      }
+      result.sort = tokens.map(Number);
       continue;
     }
 
@@ -156,7 +168,7 @@ export function parseQSortRecord(raw: RawQSortRecord): QSortRecord {
     // if (/^column(N)?4:/.test(str)) {
     if (/^column(N)?\d+:/.test(str)) {
       const outerLabel = str.slice(0, str.indexOf(":"));
-      const rest = str.slice(str.indexOf(":") + 1).trim();
+      const rest = str.slice(str.indexOf(":") + 1).replace(/^[ \t]/, "");
       const sub = parseLabeled(rest);
       if (!result.columns[outerLabel]) result.columns[outerLabel] = [];
       result.columns[outerLabel].push({
@@ -168,8 +180,10 @@ export function parseQSortRecord(raw: RawQSortRecord): QSortRecord {
 
     if (/^itemNum\d+:/.test(str)) {
       const outerLabel = str.slice(0, str.indexOf(":"));
-      const value = str.slice(str.indexOf(":") + 1).trim();
-      result.itemNums[outerLabel] = coerceItemNumValue(value);
+      const value = str.slice(str.indexOf(":") + 1).replace(/^[ \t]/, "");
+      if (Object.prototype.hasOwnProperty.call(result.itemNums,outerLabel)) throw new Error("Duplicate survey answer");
+      result.rawItemNums![outerLabel] = value;
+      result.itemNums[outerLabel] = coerceItemNumValue(value.trim());
       continue;
     }
   }

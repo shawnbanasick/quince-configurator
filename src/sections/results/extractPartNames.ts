@@ -1,3 +1,4 @@
+import { makeUniqueDisplayNames } from "./participantDisplayNames";
 interface ParticipantData {
   randomId?: string | null;
   partId?: string | null;
@@ -5,7 +6,7 @@ interface ParticipantData {
   r2?: string;
   r3?: string;
   r4?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 type IdentifierField = "randomId" | "partId" | "urlUsercode";
@@ -54,77 +55,25 @@ const resolveFieldValue = (
     return null;
   }
 
-  const sliced = legacyValue.slice(LEGACY_PREFIX_LENGTHS[field]).trim();
+  const expected = { randomId: "Random ID: ", partId: "Part ID: ", urlUsercode: "URL Usercode: " }[field];
+  const labeled = legacyValue.startsWith(expected) ? legacyValue.slice(LEGACY_PREFIX_LENGTHS[field]) :
+    legacyValue.startsWith(`(${field}):`) ? legacyValue.slice(field.length+3) : "";
+  const sliced = labeled.trim();
   return sliced || null;
 };
 
-const extractPartNames = (data: ParticipantData[]) => {
-  const partIdNameArray: string[] = [];
-  const randomIdNameArray: string[] = [];
-  const urlUsercodeNameArray: string[] = [];
-  const resultsImportErrorArray: number[] = [];
-
-  let previousRandomId = "";
-  let previousPartId = "";
-  let previousUrlUsercode = "";
-
-  let counterRandom = 2;
-  let counterPartId = 2;
-  let counterUrlUser = 2;
-
-  data.forEach((item, index) => {
-    const randomIdRaw = resolveFieldValue(item, "randomId");
-    const partIdRaw = resolveFieldValue(item, "partId");
-    const urlUsercodeRaw = resolveFieldValue(item, "urlUsercode");
-
-    // Missing randomId is still worth flagging as an import issue, but we no
-    // longer skip the participant entirely - doing so used to desync this
-    // function's output arrays from `data`'s length, which broke downstream
-    // consumers (e.g. wordPartStatements) expecting one entry per participant.
-    if (randomIdRaw === null) {
-      resultsImportErrorArray.push(index + 1);
-    }
-
-    let randomId = randomIdRaw ?? FALLBACK_LABEL;
-    let partId = partIdRaw ?? FALLBACK_LABEL;
-    let urlUsercode = urlUsercodeRaw ?? FALLBACK_LABEL;
-
-    if (randomIdRaw !== null && randomIdRaw === previousRandomId) {
-      randomId = `${randomId}_${counterRandom}`;
-      counterRandom++;
-    } else {
-      counterRandom = 2;
-    }
-
-    if (partIdRaw !== null && partIdRaw === previousPartId) {
-      partId = `${partId}_${counterPartId}`;
-      counterPartId++;
-    } else {
-      counterPartId = 2;
-    }
-
-    if (urlUsercodeRaw !== null && urlUsercodeRaw === previousUrlUsercode) {
-      urlUsercode = `${urlUsercode}_${counterUrlUser}`;
-      counterUrlUser++;
-    } else {
-      counterUrlUser = 2;
-    }
-
-    randomIdNameArray.push(randomId);
-    partIdNameArray.push(partId);
-    urlUsercodeNameArray.push(urlUsercode);
-
-    previousRandomId = randomIdRaw ?? "";
-    previousPartId = partIdRaw ?? "";
-    previousUrlUsercode = urlUsercodeRaw ?? "";
+const extractPartNames = (data: ParticipantData[]): [string[],string[],string[],number[]] => {
+  const missing: number[] = [];
+  const random = data.map((item,index) => {
+    const value = resolveFieldValue(item, "randomId");
+    if (value === null) missing.push(index+1);
+    return value;
   });
-
   return [
-    randomIdNameArray,
-    partIdNameArray,
-    urlUsercodeNameArray,
-    resultsImportErrorArray,
+    makeUniqueDisplayNames(random, () => FALLBACK_LABEL),
+    makeUniqueDisplayNames(data.map(item=>resolveFieldValue(item,"partId")), () => FALLBACK_LABEL),
+    makeUniqueDisplayNames(data.map(item=>resolveFieldValue(item,"urlUsercode")), () => FALLBACK_LABEL),
+    missing,
   ];
 };
-
 export { extractPartNames };

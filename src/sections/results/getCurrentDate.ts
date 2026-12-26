@@ -1,4 +1,4 @@
-const getCurrentDate = (currentDate): string => {
+const getCurrentDate = (currentDate: Date): string => {
   const day = currentDate.getDate();
   const month = currentDate.getMonth() + 1; // January is 0
   const year = currentDate.getFullYear();

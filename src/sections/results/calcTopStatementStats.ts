@@ -1,19 +1,4 @@
-interface ArrayStatistics {
-  order: number;
-  average: number;
-  standardDeviation: number;
-  positiveCount: number;
-  negativeCount: number;
-  zeroCount: number;
-  allPositive: boolean;
-  allNegative: boolean;
-  allWithinOne: boolean;
-  min: number;
-  max: number;
-  sum: number;
-  count: number;
-}
-
+import type { ArrayStatistics } from "./calcStatementAnalysisStats";
 interface TopStatistics {
   highestAverage: ArrayStatistics[];
   lowestAverage: ArrayStatistics[];

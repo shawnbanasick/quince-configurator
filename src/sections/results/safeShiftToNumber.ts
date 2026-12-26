@@ -1,44 +1,7 @@
-/**
- * Safely extracts and converts the first element of an array to a number
- * @param array - The array to extract from
- * @returns The numeric value or null if conversion fails
- */
-const safeShiftToNumber = (array: unknown[]): number | null => {
-  // Validate array exists and has elements
-  if (!Array.isArray(array) || array.length === 0) {
-    return null;
-  }
-
-  // Safely shift the first element
-  const firstElement = array.pop();
-  if (firstElement === null || firstElement === undefined) {
-    return null;
-  }
-
-  // Convert to string and trim
-  let trimmedValue: string;
-  try {
-    trimmedValue = String(firstElement).trim();
-  } catch (error) {
-    console.error("Failed to convert to string:", error);
-    return null;
-  }
-
-  // Check if empty after trimming
-  if (trimmedValue.length === 0) {
-    return null;
-  }
-
-  // Convert to number
-  const numericValue = Number(trimmedValue);
-
-  // Validate the conversion produced a valid number
-  if (isNaN(numericValue) || !isFinite(numericValue)) {
-    console.warn(`Invalid numeric conversion: "${trimmedValue}"`);
-    return null;
-  }
-
-  return numericValue;
-};
-
-export { safeShiftToNumber };
+// Preserve former last-element interpretation without mutating the caller.
+export function safeShiftToNumber(array:readonly unknown[]):number|null{
+  if(!Array.isArray(array)||!array.length)return null;
+  const value=array[array.length-1];
+  if(value==null)return null;
+  try{const text=String(value).trim();if(!text)return null;const n=Number(text);return Number.isFinite(n)?n:null;}catch{return null;}
+}

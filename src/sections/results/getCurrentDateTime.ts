@@ -1,10 +1,4 @@
-const getCurrentDateTime = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-    now.getDate()
-  ).padStart(2, "0")} @ ${String(now.getHours()).padStart(2, "0")}:${String(
-    now.getMinutes()
-  ).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-};
-
-export { getCurrentDateTime };
+export function getCurrentDateTime(now=new Date()):string{
+  const two=(v:number)=>String(v).padStart(2,"0");
+  return `${now.getFullYear()}-${two(now.getMonth()+1)}-${two(now.getDate())} @ ${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`;
+}

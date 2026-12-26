@@ -30,18 +30,16 @@ const calculateArrayStatistics = (
 ): ArrayStatistics | null => {
   // Validate input
   if (!Array.isArray(array) || array.length === 0) {
-    console.warn("Invalid or empty array");
-    return null;
+    throw new Error("Invalid or empty statement scores");
   }
 
   // Filter out non-numeric values
-  const validNumbers = array.filter(
-    (value): value is number => typeof value === "number" && isFinite(value) && !isNaN(value)
+  const validNumbers = Array.from(array).filter(
+    (value): value is number => typeof value === "number" && Number.isSafeInteger(value)
   );
 
   if (validNumbers.length === 0 || validNumbers.length !== array.length) {
-    console.warn("Invalid numbers in array");
-    return null;
+    throw new Error("Invalid statement score");
   }
 
   const count = validNumbers.length;
@@ -116,8 +114,7 @@ const calcStatementAnalysisStats = (
 ): ArrayStatistics[] => {
   // Validate input
   if (!Array.isArray(arrays) || arrays.length === 0) {
-    console.warn("Invalid or empty 2D array");
-    return [];
+    throw new Error("Missing statement scores");
   }
 
   const results: ArrayStatistics[] = [];
@@ -126,7 +123,7 @@ const calcStatementAnalysisStats = (
     const stats = calculateArrayStatistics(array, index, maxValue, minValue);
 
     if (stats === null) {
-      console.warn(`Failed to calculate statistics for array at index ${index}`);
+      throw new Error("Invalid statement statistics");
     } else {
       results.push(stats);
     }

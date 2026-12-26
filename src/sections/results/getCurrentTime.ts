@@ -1,4 +1,4 @@
-const getCurrentTime = (currentTime): string => {
+const getCurrentTime = (currentTime: Date): string => {
   const minutes = currentTime.getMinutes();
   const hours = currentTime.getHours();
 

@@ -1,122 +1,21 @@
-import { Paragraph, TextRun } from "docx";
-import { cloneDeep } from "es-toolkit";
-
-type RecordMap = Record<string, any>;
-
-const wordPresort = (data: RecordMap, presortLangObj: any): Paragraph[] => {
-  const workingData = cloneDeep(data);
-  const indentValue = 400;
-  const items = Array.isArray(workingData) ? workingData : [workingData];
-
-  const itemParagraphs: any = [];
-  items.forEach((item: RecordMap) => {
-    const paragraphs: Paragraph[] = [];
-    paragraphs.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: presortLangObj.presortValues,
-            bold: true,
-          }),
-        ],
-        // heading: HeadingLevel.HEADING_4,
-        indent: {
-          start: 200,
-        },
-        spacing: {
-          before: 100,
-        },
-      }),
-    );
-
-    paragraphs.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: `${presortLangObj.numberOfStatementsViewedPositively}: ${item.counts?.pos ?? 0}`,
-          }),
-        ],
-        indent: {
-          start: indentValue,
-        },
-      }),
-    );
-
-    paragraphs.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: `${presortLangObj.numberOfStatementsViewedNeutral}: ${item.counts?.neu ?? 0}`,
-          }),
-        ],
-        indent: {
-          start: indentValue,
-        },
-      }),
-    );
-
-    paragraphs.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: `${presortLangObj.numberOfStatementsViewedNegatively}: ${item.counts?.neg ?? 0}`,
-          }),
-        ],
-        indent: {
-          start: indentValue,
-        },
-      }),
-    );
-
-    let posItems = item.items?.pos ?? [];
-    posItems = posItems.filter((num: number) => !isNaN(num)); // Filter out NaN values
-    let neuItems = item.items?.neu ?? [];
-    neuItems = neuItems.filter((num: number) => !isNaN(num)); // Filter out NaN values
-    let negItems = item.items?.neg ?? [];
-    negItems = negItems.filter((num: number) => !isNaN(num)); // Filter out NaN values
-
-    paragraphs.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: `${presortLangObj.statementsViewedPositively}: ${posItems.join(", ") ?? 0}`,
-          }),
-        ],
-        indent: {
-          start: indentValue,
-        },
-      }),
-    );
-
-    paragraphs.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: `${presortLangObj.statementsViewedNeutral}: ${neuItems.join(", ") ?? 0}`,
-          }),
-        ],
-        indent: {
-          start: indentValue,
-        },
-      }),
-    );
-
-    paragraphs.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: `${presortLangObj.statementsViewedNegatively}: ${negItems.join(", ") ?? 0}`,
-          }),
-        ],
-        indent: {
-          start: indentValue,
-        },
-      }),
-    );
-
-    itemParagraphs.push(paragraphs);
+import type { Paragraph } from "docx";
+import { paragraph,label } from "./wordText";
+import type { WordRecord,WordLabels } from "./wordExportTypes";
+export function wordPresort(data:WordRecord[],labels:WordLabels):Paragraph[][]{
+  return data.map(record=>{
+    const lines=[paragraph(label(labels,"presortValues","Presort values"),{indent:{start:200},keepNext:true},true)];
+    const missing=label(labels,"notCollected","Not collected");
+    const categories=[["pos","Positively"],["neu","Neutral"],["neg","Negatively"]] as const;
+    for(const [key,suffix] of categories){
+      const value=record.counts?.[key];
+      lines.push(paragraph(`${label(labels,"numberOfStatementsViewed"+suffix,"Count "+suffix)}: ${typeof value==="number"&&Number.isSafeInteger(value)&&value>=0?value:missing}`,{indent:{start:400}}));
+    }
+    for(const [key,suffix] of categories){
+      const values=record.items?.[key];
+      const valid=Array.isArray(values)&&values.every(v=>Number.isSafeInteger(v)&&v>0&&v<=record.sort.length);
+      lines.push(paragraph(`${label(labels,"statementsViewed"+suffix,"Statements "+suffix)}: ${valid?values!.join(", "):missing}`,{indent:{start:400}}));
+      if(valid&&record.counts?.[key]!==undefined&&record.counts[key]!==values!.length)lines.push(paragraph(label(labels,"presortMismatch","Presort count and list differ."),{indent:{start:400}}));
+    }
+    return lines;
   });
-  return itemParagraphs;
-};
-
-export { wordPresort };
+}

@@ -1,7 +1,18 @@
 const EmojiN4 = (props) => {
   return (
-    <div className={`w-[${props.size}px] h-[${props.size}px]`}>
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+    <div
+      style={{
+        width: props.size,
+        height: props.size,
+        flexShrink: 0,
+      }}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 36 36"
+        width="100%"
+        height="100%"
+      >
         <path
           fill="#FFCC4D"
           d="M36 18c0 9.941-8.059 18-18 18S0 27.941 0 18 8.059 0 18 0s18 8.059 18 18"
