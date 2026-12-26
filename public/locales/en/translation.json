@@ -666,7 +666,7 @@
   "status": "Status",
   "ready": "Ready",
   "totalResponses": "Total Responses",
-  "fileStatus": "Information from your project's settings files is required. Click on tabs 2, 3, 4, and 5 at the top of the page to load your settings files and then return to this page to continue the process.",
+  "fileStatus": "Information from your project's settings files is required. Click on blue button to select them.",
   "resultsFileLoaded": "File Loaded",
   "loadSettingsFiles": "Upload Required",
   "preUploadResultsFileText": "Please load your Baserow CSV data file to begin the results export process",

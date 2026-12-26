@@ -1,242 +1,250 @@
-// Type definitions for better type safety
+/** The fixed-width format and index-to-score mapping from the original exporter. */
+export const DAT_SCORE_BY_INDEX = Array.from({ length: 20 }, (_, i) => i - 6);
+const MAX_I3 = 999;
+const IDENTIFIER_WIDTH = 8;
+const RECORD_NAME_WIDTH = 10;
+const TITLE_MAX_BYTES = 60;
 
-interface MainDataItem {
+export interface MainDataItem {
   rawSort: number[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
-
-interface PQMethodDATParams {
+export interface PQMethodDATParams {
   projectName: string;
   sorts: number[][];
   numStatements: number;
-  multiplierArray: any[];
+  multiplierArray: number[];
   respondentNames: string[];
 }
 
-interface ValidationResult {
-  isValid: boolean;
-  errors: string[];
+export type DatErrorCode =
+  | "projectName" | "projectTitleControl" | "noResults" | "tooManyResults"
+  | "statementCount" | "map" | "mapCount" | "nameCount" | "name"
+  | "sort" | "sortLength" | "score" | "scoreRange" | "save";
+
+export interface DatErrorDetails {
+  row?: number;
+  statement?: number;
+  expected?: number;
+  actual?: number;
+  min?: number;
+  max?: number;
+  column?: number;
+}
+export class DatValidationError extends Error {
+  readonly code: DatErrorCode;
+  readonly details: DatErrorDetails;
+
+  constructor(code: DatErrorCode, details: DatErrorDetails = {}) {
+    super(code);
+    this.name = "DatValidationError";
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export interface ParticipantAlias {
+  /** One-based Q-sort position, matching the input results order. */
+  row: number;
+  original: string;
+  exported: string;
+}
+export interface DatExportResult {
+  content: string;
+  aliases: ParticipantAlias[];
+  aliasesChanged: number;
+  nonAsciiTitle: boolean;
+  titleTruncated: boolean;
+  unforcedCount: number;
+  participantCount: number;
+  statementCount: number;
 }
 
 /**
- * Validates input parameters for PQMethod DAT file creation
+ * Read the actual parsed sort property from the supplied Results prop.
+ * No sorting, filtering or substitution of rows.
  */
-const validateInputs = (params: PQMethodDATParams): ValidationResult => {
-  const { projectName, sorts, numStatements, multiplierArray, respondentNames } = params;
-  const errors: string[] = [];
+export function getSortsFromResults(results: unknown): number[][] {
+  if (!Array.isArray(results) || !results.length) throw new DatValidationError("noResults");
+  return Array.from(results, (record: unknown, index): number[] => {
+    if (typeof record !== "object" || record === null || !("sort" in record) ||
+        !Array.isArray(record.sort)) {
+      throw new DatValidationError("sort", { row: index + 1 });
+    }
+    return Array.from(record.sort);
+  });
+}
 
-  // Validate project name
-  if (!projectName || typeof projectName !== "string") {
-    errors.push("Project name must be a non-empty string");
+function positiveI3(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= MAX_I3;
+}
+
+// Printable ASCII is required in the fixed-width name field so UTF-8 cannot
+// add bytes and shift the scores. Keep ordinary ASCII names, including
+// internal spaces, in the same 8-character scheme as the previous generator.
+function baseAlias(original: string, row: number): string {
+  const normalized = original.trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  const ascii = normalized.replace(/[^\x20-\x7e]/g, "_");
+  if (!/[\x21-\x5e\x60-\x7e]/.test(ascii)) return "P" + String(row).padStart(7, "0");
+  return ascii.slice(0, IDENTIFIER_WIDTH).trim() || "P" + String(row).padStart(7, "0");
+}
+
+export function makeParticipantAliases(names: readonly string[]): ParticipantAlias[] {
+  if (!Array.isArray(names) || !names.length ||
+      names.length > MAX_I3) throw new DatValidationError("nameCount");
+
+  const input = Array.from(names);
+  input.forEach((name, i) => {
+    if (typeof name !== "string" || !name.trim()) {
+      throw new DatValidationError("name", { row: i + 1 });
+    }
+  });
+  const bases = input.map((name, i) => baseAlias(name, i + 1));
+
+  // Reserve all natural labels, even labels that occur later in the input.
+  // A generated suffix can never steal a later participant's own label.
+  const canonical = (value: string) => value.toUpperCase();
+  const reserved = new Set(bases.map(canonical));
+  const used = new Set<string>();
+  const suffixes = new Map<string, number>();
+
+  return input.map((original, index) => {
+    const base = bases[index];
+    const key = canonical(base);
+    let exported = base;
+
+    if (used.has(key)) {
+      let next = suffixes.get(key) ?? 2;
+      do {
+        const suffix = String(next++);
+        exported = base.slice(0, IDENTIFIER_WIDTH - suffix.length).trimEnd() + suffix;
+      } while (reserved.has(canonical(exported)) || used.has(canonical(exported)));
+      suffixes.set(key, next);
+    }
+
+    used.add(canonical(exported));
+    return { row: index + 1, original, exported };
+  });
+}
+
+function truncateTitle(title: string): string {
+  const encoder = new TextEncoder();
+  let result = "";
+  let bytes = 0;
+  for (const ch of title) {
+    const width = encoder.encode(ch).length;
+    if (bytes + width > TITLE_MAX_BYTES) break;
+    bytes += width;
+    result += ch;
+  }
+  return result;
+}
+
+const i3 = (n: number) => String(n).padStart(3, " ");
+const i2 = (n: number) => String(n).padStart(2, " ");
+
+/**
+ * Validates and generates the same record structure as the supplied helper:
+ * header, min/max + multiplier line, then one fixed-width record per Q-sort.
+ * Names are exported as reversible aliases; Q-sort values never change.
+ */
+export function createPQMethodDATDetails(
+  projectName: unknown,
+  sorts: unknown,
+  numStatements: unknown,
+  multiplierArray: unknown,
+  respondentNames: unknown,
+): DatExportResult {
+  if (typeof projectName !== "string" || !projectName.trim()) {
+    throw new DatValidationError("projectName");
+  }
+  if (/[\x00-\x1f\x7f-\x9f]/.test(projectName)) {
+    throw new DatValidationError("projectTitleControl");
   }
 
-  // Validate sorts
-  if (!Array.isArray(sorts) || sorts.length === 0) {
-    errors.push("Main data object must be a non-empty array");
+  if (!Array.isArray(sorts) || !sorts.length) throw new DatValidationError("noResults");
+  if (sorts.length > MAX_I3) {
+    throw new DatValidationError("tooManyResults", { actual: sorts.length, expected: MAX_I3 });
+  }
+  if (!positiveI3(numStatements)) throw new DatValidationError("statementCount");
+
+  if (!Array.isArray(multiplierArray) || !multiplierArray.length ||
+      multiplierArray.length > DAT_SCORE_BY_INDEX.length) {
+    throw new DatValidationError("map");
+  }
+  const multipliers = Array.from(multiplierArray);
+  for (let i = 0; i < multipliers.length; i++) {
+    const value = multipliers[i];
+    if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > MAX_I3) {
+      throw new DatValidationError("map", { column: i + 1 });
+    }
+  }
+  const total = multipliers.reduce((sum, count) => sum + count, 0);
+  if (total !== numStatements) {
+    throw new DatValidationError("mapCount", { expected: numStatements, actual: total });
   }
 
-  // Validate multiplier array
-  if (!Array.isArray(multiplierArray) || multiplierArray.length === 0) {
-    errors.push("Multiplier array must be a non-empty array");
-  } else if (multiplierArray.some((val) => typeof val !== "number" || isNaN(val))) {
-    errors.push("Multiplier array must contain only valid numbers");
-  }
+  const activeScores = DAT_SCORE_BY_INDEX
+    .slice(0, multipliers.length)
+    .filter((_, i) => multipliers[i] > 0);
+  const min = Math.min(...activeScores);
+  const max = Math.max(...activeScores);
 
-  // Validate number of statements
-  if (typeof numStatements !== "number" || numStatements <= 0 || !Number.isInteger(numStatements)) {
-    errors.push("Number of statements must be a positive integer");
+  if (!Array.isArray(respondentNames) || respondentNames.length !== sorts.length) {
+    throw new DatValidationError("nameCount", {
+      expected: sorts.length,
+      actual: Array.isArray(respondentNames) ? respondentNames.length : 0,
+    });
   }
+  const aliases = makeParticipantAliases(respondentNames);
 
-  // Validate respondent names
-  if (!Array.isArray(respondentNames) || respondentNames.length === 0) {
-    errors.push("Respondent names must be a non-empty array");
-  } else if (respondentNames.length !== sorts.length) {
-    errors.push("Respondent names array length must match sorts length");
-  }
+  let unforcedCount = 0;
+  const rows = Array.from(sorts, (raw: unknown, index) => {
+    if (!Array.isArray(raw)) throw new DatValidationError("sort", { row: index + 1 });
+    if (raw.length !== numStatements) {
+      throw new DatValidationError("sortLength", { row: index + 1, expected: numStatements, actual: raw.length });
+    }
 
+    const counts = Array<number>(multipliers.length).fill(0);
+    const scoreText = Array.from(raw, (score: unknown, statement) => {
+      if (typeof score !== "number" || !Number.isSafeInteger(score)) {
+        throw new DatValidationError("score", { row: index + 1, statement: statement + 1 });
+      }
+      if (score < min || score > max || String(score).length > 2) {
+        throw new DatValidationError("scoreRange", { row: index + 1, statement: statement + 1, min, max });
+      }
+      counts[score - DAT_SCORE_BY_INDEX[0]]++;
+      return i2(score);
+    }).join("");
+
+    // Unforced Q-sorts are intentionally preserved, not rejected or
+    // redistributed, provided their scores remain within the mapped range.
+    if (counts.some((count, i) => count !== multipliers[i])) unforcedCount++;
+    return aliases[index].exported.padEnd(RECORD_NAME_WIDTH, " ") + scoreText;
+  });
+
+  const title = truncateTitle(projectName);
+  const header = "  0" + i3(rows.length) + i3(numStatements) + " " + title;
+  const distribution = i3(min) + i3(max) + multipliers.map(i3).join("");
   return {
-    isValid: errors.length === 0,
-    errors,
+    content: [header, distribution, ...rows].join("\n") + "\n",
+    aliases,
+    aliasesChanged: aliases.filter(({ original, exported }) => original !== exported).length,
+    nonAsciiTitle: /[^\x00-\x7f]/.test(title),
+    titleTruncated: title !== projectName,
+    unforcedCount,
+    participantCount: rows.length,
+    statementCount: numStatements,
   };
-};
+}
 
-/**
- * Ensures participant names are unique by appending numbers if needed
- * This is a placeholder - the actual implementation should be imported
- */
-const ensureUniqueParticipantNames = (names: string[]): string[] => {
-  const uniqueNames: string[] = [];
-  const nameCount = new Map<string, number>();
-
-  names.forEach((name) => {
-    const baseName = name.substring(0, 8).trim();
-
-    if (!nameCount.has(baseName)) {
-      nameCount.set(baseName, 1);
-      uniqueNames.push(baseName);
-    } else {
-      const count = nameCount.get(baseName)! + 1;
-      nameCount.set(baseName, count);
-
-      // Create unique name by appending number, ensuring it fits in 8 characters
-      const suffix = count.toString();
-      const maxBaseLength = 8 - suffix.length;
-      const truncatedBase = baseName.substring(0, maxBaseLength);
-      uniqueNames.push(truncatedBase + suffix);
-    }
-  });
-
-  return uniqueNames;
-};
-
-/**
- * Calculates min and max values from multiplier array
- */
-const calculateMinMaxValues = (multiplierArray: any[]): { min: number; max: number } => {
-  // Reference array for mapping indices to values
-  const refArray = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-
-  const activeValues: number[] = [];
-
-  multiplierArray.forEach((value, index) => {
-    if (value !== 0 && index < refArray.length) {
-      activeValues.push(refArray[index]);
-    }
-  });
-
-  if (activeValues.length === 0) {
-    throw new Error("No active values found in multiplier array");
-  }
-
-  return {
-    min: Math.min(...activeValues),
-    max: Math.max(...activeValues),
-  };
-};
-
-/**
- * Formats sort data for each participant
- */
-const formatSortData = (sorts): any[] => {
-  return sorts.map((item, index) => {
-    if (!item || !Array.isArray(item)) {
-      throw new Error(`Invalid rawSort data for participant ${index + 1}`);
-    }
-
-    return item
-      .map((value) => {
-        if (typeof value !== "number" || isNaN(value)) {
-          throw new Error(`Invalid sort value '${value}' for participant ${index + 1}`);
-        }
-        return value.toString().padStart(2, " ");
-      })
-      .join("");
-  });
-};
-
-/**
- * Formats multiplier array for output
- */
-const formatMultiplierArray = (multiplierArray: any[]): string => {
-  return multiplierArray.map((value) => value.toString().padStart(3, " ")).join("");
-};
-
-/**
- * Creates participant name and sort data lines
- */
-const createParticipantLines = (uniqueNames: string[], sortDataArray: string[]): string[] => {
-  if (uniqueNames.length !== sortDataArray.length) {
-    throw new Error("Mismatch between participant names and sort data arrays");
-  }
-
-  return uniqueNames.map((name, index) => {
-    const paddedName = name.padEnd(10, " ");
-    return `${paddedName}${sortDataArray[index]}\n`;
-  });
-};
-
-/**
- * Creates a PQMethod DAT file content string
- *
- * @param projectName - Name of the project (max 60 characters)
- * @param mainDataObject - Array of participant data with rawSort arrays
- * @param multiplierArray - Array defining the Q-sort distribution
- * @param numStatements - Total number of statements
- * @param respondentNames - Array of participant names
- * @returns Formatted DAT file content as string
- */
-const createPQMethodDAT = (
+/** Retain the original default export and five-argument/string-return API. */
+export default function createPQMethodDAT(
   projectName: string,
   sorts: number[][],
   numStatements: number,
-  multiplierArray: any[],
-  respondentNames: string[]
-): string => {
-  try {
-    // Validate all inputs
-    const validation = validateInputs({
-      projectName,
-      sorts,
-      numStatements,
-      multiplierArray,
-      respondentNames,
-    });
-
-    if (!validation.isValid) {
-      throw new Error(`Input validation failed: ${validation.errors.join(", ")}`);
-    }
-
-    // Process project name (max 60 characters)
-    const projectNameText = projectName.substring(0, 60);
-
-    // Format basic numeric values
-    const numSortsText = sorts.length.toString().padStart(3, " ");
-    const numStatementsText = numStatements.toString().padStart(3, " ");
-
-    // Calculate min/max values
-    const { min, max } = calculateMinMaxValues(multiplierArray);
-    const minValueText = min.toString().padStart(3, " ");
-    const maxValueText = max.toString().padStart(3, " ");
-
-    // Format multiplier array
-    const multiplierArrayText = formatMultiplierArray(multiplierArray);
-
-    // Process participant names to ensure uniqueness
-    const truncatedNames = respondentNames.map((name) => name.substring(0, 8));
-    const uniqueNames = ensureUniqueParticipantNames(truncatedNames);
-
-    // Format sort data
-    const sortDataArray = formatSortData(sorts);
-
-    // Create participant lines
-    const participantLines = createParticipantLines(uniqueNames, sortDataArray);
-
-    // Assemble the final DAT file content
-    let datContent = "";
-
-    // Header line
-    datContent += `  0${numSortsText}${numStatementsText} ${projectNameText}\n`;
-
-    // Min/max and multiplier line
-    datContent += `${minValueText}${maxValueText}${multiplierArrayText}\n`;
-
-    // Participant data lines
-    participantLines.forEach((line) => {
-      datContent += line;
-    });
-
-    console.log(`Successfully created PQMethod DAT file for project: ${projectNameText}`);
-    console.log(`Participants: ${sorts.length}, Statements: ${numStatements}`);
-    console.log(`Value range: ${min} to ${max}`);
-
-    return datContent;
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
-    console.error("Error creating PQMethod DAT file:", errorMessage);
-    throw new Error(`Failed to create PQMethod DAT file: ${errorMessage}`);
-  }
-};
-
-// Export types for external use
-export type { MainDataItem, PQMethodDATParams };
-export default createPQMethodDAT;
+  multiplierArray: number[],
+  respondentNames: string[],
+): string {
+  return createPQMethodDATDetails(projectName, sorts, numStatements, multiplierArray, respondentNames).content;
+}
