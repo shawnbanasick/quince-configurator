@@ -246,7 +246,6 @@ const SurveyQuestionInput: React.FC = () => {
           upperLimit={999}
           lowerLimit={0}
           step={1}
-          highlight={true}
           placeholder=""
           disabled={!maximumLengthEnabled}
           name="surveyQuestionMaxLen"

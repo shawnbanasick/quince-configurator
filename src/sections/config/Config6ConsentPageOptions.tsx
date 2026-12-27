@@ -27,12 +27,14 @@ const Config6ConsentPageOptions: React.FC = () => {
       <span className="mt-3 text-lg font-title font-semibold">6. {t("consentPageOptions")}</span>
 
       <BooleanToggle
-        label={<mark>{`6a. ${t("showConsentPage")}:`}</mark>}
+        label={`6a. ${t("showConsentPage")}:`}
+        name="showConsentPage"
         value={showConsentPage}
         onChange={setShowConsentPage}
       />
       <BooleanToggle
         label={`6b. ${t("showConsentPageHelpModal")}:`}
+        name="showConsentPageHelpModal"
         value={showConsentPageHelpModal}
         onChange={setShowConsentPageHelpModal}
       />

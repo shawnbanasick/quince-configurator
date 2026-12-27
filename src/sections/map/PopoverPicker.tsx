@@ -9,7 +9,7 @@ interface PickerProps {
   onChange: (color: string) => void;
   left?: boolean;
   triggerTabIndex?: number;
-  triggerRef?: RefObject<HTMLButtonElement | null>;
+  triggerRef?: RefObject<HTMLButtonElement>;
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
 const PopoverPicker = ({ color, onChange, triggerTabIndex = 0, triggerRef, returnFocusRef }: PickerProps) => {

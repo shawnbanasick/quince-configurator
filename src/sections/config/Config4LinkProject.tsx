@@ -40,6 +40,7 @@ const Config4LinkProject: React.FC = () => {
 
       <BooleanToggle
         label={`4a. ${t("linkToSecondProject")}:`}
+        name="linkToSecondProject"
         value={linkToSecondProject}
         onChange={setLinkToSecondProject}
       />

@@ -51,7 +51,7 @@ const Config11PostsortOptions: React.FC = () => {
       </div>
 
       <BooleanToggle
-        label={<mark>{`11a. ${t("showPostsort")}:`}</mark>}
+        label={`11a. ${t("showPostsort")}:`}
         name="showPostsort"
         value={showPostsort}
         onChange={setShowPostsort}
@@ -78,7 +78,7 @@ const Config11PostsortOptions: React.FC = () => {
             onChange={setShowBackButton}
           />
           <BooleanToggle
-            label={<mark>{`11e. ${t("postsortCommentsRequired")}:`}</mark>}
+            label={`11e. ${t("postsortCommentsRequired")}:`}
             name="postsortCommentsRequired"
             value={postsortCommentsRequired}
             onChange={setPostsortCommentsRequired}
@@ -121,7 +121,6 @@ const Config11PostsortOptions: React.FC = () => {
             lowerLimit={6}
             upperLimit={199}
             step={1}
-            highlight
             value={minCardHeightPostsort}
             onChange={setMinCardHeightPostsort}
           />

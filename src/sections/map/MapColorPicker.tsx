@@ -9,7 +9,8 @@ interface MapColorPickerProps {
   stateDesig: string;
   left?: boolean;
   triggerTabIndex?: number;
-  triggerRef?: RefObject<HTMLButtonElement | null>;
+  // React 18 RefObject already allows null in current; use the shared ref shape.
+  triggerRef?: { readonly current: HTMLButtonElement | null };
   returnFocusRef?: RefObject<HTMLElement | null>;
   onChange?: unknown; // Kept for compatibility with existing callers.
 }

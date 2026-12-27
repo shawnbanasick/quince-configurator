@@ -96,7 +96,6 @@ const RadioGroup: React.FC<{
             name={name}
             value={option.value}
             label={option.label}
-            align="left"
             isChecked={selectedValue === option.value}
             handleChange={onChange}
           />
@@ -424,7 +423,6 @@ const Map: React.FC = () => {
                       name="defaultLabels"
                       value={option.value}
                       label={option.label}
-                      align="left"
                       isChecked={mobileHeadersDefaultLabels === option.value}
                       handleChange={handleMobileLabelsChange}
                     />

@@ -18,7 +18,7 @@ const Config12SurveyOptions: React.FC = () => {
       </div>
 
       <BooleanToggle
-        label={<mark>{`12a. ${t("includeSurvey")}:`}</mark>}
+        label={`12a. ${t("includeSurvey")}:`}
         name="showSurvey"
         value={showSurvey}
         onChange={setShowSurvey}
