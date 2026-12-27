@@ -14,6 +14,17 @@ interface Release {
 
 export const VERSION_HISTORY: readonly Release[] = [
   {
+    version: "1.0.13",
+    date: "2026-12-29",
+    changes: [
+      { type: "fix", descriptionKey: "version1013a" },
+      { type: "improvement", descriptionKey: "version1013b" },
+      { type: "improvement", descriptionKey: "version1013c" },
+      { type: "improvement", descriptionKey: "version1013d" },
+      { type: "fix", descriptionKey: "version1013e" },
+    ],
+  },
+  {
     version: "1.0.12",
     date: "2026-10-18",
     changes: [{ type: "improvement", descriptionKey: "version1012a" }],
@@ -113,7 +124,7 @@ export const OLDEST_RELEASE_VERSION =
 
 // Keep this explicit: a newer release may not have a compatible template yet.
 export const TEMPLATE_DOWNLOAD_URL =
-  "https://github.com/shawnbanasick/quince/releases/download/v1.0.12/quince-v1012-Template.zip";
+  "https://github.com/shawnbanasick/quince/releases/download/v1.0.13/quince-v1013-Template.zip";
 
 interface Citation {
   readonly authors: string;

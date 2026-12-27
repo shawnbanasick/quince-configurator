@@ -1,5 +1,5 @@
 const createConfigXmlSlice = (set, get) => ({
-  version: "1.0.12",
+  version: "1.0.13",
   devMode: false,
   useMobileMode: true,
   traceSorts: true,
