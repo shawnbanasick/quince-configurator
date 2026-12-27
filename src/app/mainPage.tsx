@@ -1,10 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
-import "react-tabs/style/react-tabs.css";
 import Start from "../sections/start/Start.js";
-import { v4 as uuidv4 } from "uuid";
 import { Config } from "../sections/config/Config";
 import { Language } from "../sections/language/Language";
 import { Map } from "../sections/map/Map";
@@ -12,271 +10,163 @@ import { WebHost } from "../sections/webHost/WebHost";
 import { ToastContainer } from "react-toastify";
 import { Statements } from "../sections/statements/Statements";
 import { Databases } from "../sections/databases/Databases";
-import { setLanguageDefaults } from "./setLanguageDefaults.js";
-import { setLanguageSection_JA } from "./setLanguageSection_JA.js";
-import { setLanguageSection_EN } from "./setLanguageSection_EN.js";
-import { setLanguageSection_KO } from "./setLanguageSection_KO.js";
-import { setLanguageSection_zhHans } from "./setLanguageSection_zhHans.js";
-import { setLanguageSection_zhHant } from "./setLanguageSection_zhHant.js";
-import { setLanguageSection_ES } from "./setLanguageSection_ES.js";
-import { setLanguageSection_IT } from "./setLanguageSection_IT.js";
-import { setLanguageSection_FR } from "./setLanguageSection_FR.js";
-import { setLanguageSection_NL } from "./setLanguageSection_NL.js";
-import { setLanguageSection_DE } from "./setLanguageSection_DE.js";
-import { setLanguageSection_PT } from "./setLanguageSection_PT.js";
 import { Results } from "../sections/results/Results.js";
-import Button from "../sections/utils/Button";
-import { useStore } from "../globalState/useStore.js";
-import { ErrorBoundary, FallbackProps } from "react-error-boundary";
+import { useStore } from "../GlobalState/useStore.js";
+import { SUPPORTED_LANGUAGES, normalizeLanguage } from "./languageRegistry.js";
 import getLangAbbreviation from "./getLangAbbreviation.js";
+import { applyResearchLanguage } from "./applyResearchLanguage.js";
+import { applyDisplayMode, getDisplayMode } from "./displayModePreferences.js";
 
-const languages = [
-  "de",
-  "en",
-  "es",
-  "fr",
-  "it",
-  "ja",
-  "ko",
-  "nl",
-  "pt",
-  "zh-Hans",
-  "zh-Hant",
-];
+const choiceClass =
+  "min-w-[50px] rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-60";
 
-const getShowDescriptionPro = (state) => state.showDescriptionPro;
-const getShowDescriptionBeginner = (state) => state.showDescriptionBeginner;
-const getSetShowDescriptionPro = (state) => state.setShowDescriptionPro;
-const getSetShowDescriptionBeginner = (state) =>
-  state.setShowDescriptionBeginner;
-const getSetDisplayMode = (state) => state.setDisplayMode;
+const choiceStyles = (selected: boolean) =>
+  clsx(choiceClass, selected
+    ? "bg-blue-700 text-white hover:bg-blue-800"
+    : "bg-blue-100 text-blue-900 hover:bg-blue-200");
 
 export const MainPage = () => {
   const { t, i18n } = useTranslation();
-  const currentLanguage = i18n.language;
-  const showDescriptionPro = useStore(getShowDescriptionPro);
-  const showDescriptionBeginner = useStore(getShowDescriptionBeginner);
-  const setShowDescriptionPro = useStore(getSetShowDescriptionPro);
-  const setShowDescriptionBeginner = useStore(getSetShowDescriptionBeginner);
-  const setDisplayMode = useStore(getSetDisplayMode);
+  const currentLanguage = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
+  const mode = useStore(getDisplayMode);
+  const [isChangingLanguage, setIsChangingLanguage] = useState(false);
+  const changingRef = useRef(false);
+  const [isApplyingDefaults, setIsApplyingDefaults] = useState(true);
+  const [languageError, setLanguageError] = useState(false);
+  const [defaultsError, setDefaultsError] = useState(false);
 
-  const setMode = (e) => {
-    const mode = e.target.id;
-    if (mode === "pro") {
-      setShowDescriptionPro(true);
-      setShowDescriptionBeginner(false);
-      setDisplayMode("pro");
-    } else {
-      setShowDescriptionPro(false);
-      setShowDescriptionBeginner(true);
-      setDisplayMode("beginner");
-    }
-  };
+  useLayoutEffect(() => {
+    // Also reset after delayed translation loading / React mounting.
+    window.scrollTo(0, 0);
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
-    if (currentLanguage === "ja") {
-      setLanguageSection_JA(currentLanguage);
-      setLanguageDefaults("ja");
-    }
-    if (currentLanguage === "en") {
-      setLanguageSection_EN(currentLanguage);
-      setLanguageDefaults("en");
-    }
-    if (currentLanguage === "es") {
-      setLanguageSection_ES(currentLanguage);
-      setLanguageDefaults("es");
-    }
+    document.documentElement.lang = currentLanguage;
+    let active = true;
+    setIsApplyingDefaults(true);
+    setDefaultsError(false);
 
-    if (currentLanguage === "ko") {
-      setLanguageSection_KO(currentLanguage);
-      setLanguageDefaults("ko");
-    }
-    if (currentLanguage === "zh-Hans") {
-      setLanguageSection_zhHans(currentLanguage);
-      setLanguageDefaults("zh-Hans");
-    }
-    if (currentLanguage === "zh-Hant") {
-      setLanguageSection_zhHant(currentLanguage);
-      setLanguageDefaults("zh-Hant");
-    }
-    if (currentLanguage === "it") {
-      setLanguageSection_IT(currentLanguage);
-      setLanguageDefaults("it");
-    }
-    if (currentLanguage === "fr") {
-      setLanguageSection_FR(currentLanguage);
-      setLanguageDefaults("fr");
-    }
-    if (currentLanguage === "nl") {
-      setLanguageSection_NL(currentLanguage);
-      setLanguageDefaults("nl");
-    }
-    if (currentLanguage === "de") {
-      setLanguageSection_DE(currentLanguage);
-      setLanguageDefaults("de");
-    }
-    if (currentLanguage === "pt") {
-      setLanguageSection_PT(currentLanguage);
-      setLanguageDefaults("pt");
-    }
+    // Automatically replace research text and column labels for each resolved language.
+    void applyResearchLanguage(currentLanguage, { isCurrent: () => active })
+      .catch(() => {
+        if (active) setDefaultsError(true);
+      })
+      .finally(() => {
+        if (active) setIsApplyingDefaults(false);
+      });
+
+    return () => { active = false; };
   }, [currentLanguage]);
 
-  console.log("language: ", navigator.language);
-
-  const onChangeLanguage = (lng: string) => {
-    console.log(lng);
-    i18n.changeLanguage(lng);
-    // set default language for map.xml
-    setLanguageDefaults(lng);
-  };
-
-  const handleErrorButtonClick = (error) => {
-    const email = "ken.q.tools@gmail.com";
-    const subject = "Quince Configurator Error";
-    const body = `${t("PleaseProvideAnEmailAddress")}:\n\n\n${t(
-      "PleaseDescribeTheEventsPriorToTheError",
-    )}:\n\n\n${t("ForFasterDiagnosisOfTheError")}:\n- config.XML\n- map.XML\n- language.XML\n- ${t(
-      "QSortResultsCsvFileFromBaserow",
-    )}\n\n\n** Start Error Info**\nError Name:\n${error.name}\n\nError Message:\n${
-      error.message
-    }\n\nError Stack:\n${error.stack}\n** End Error Info**`;
-
-    // Encode the subject and body to handle special characters
-    const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(
-      subject,
-    )}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoLink;
-  };
-
-  // Fallback component that receives error information
-  const ErrorFallback: React.FC<FallbackProps> = ({ error }) => {
-    return (
-      <div role="alert" style={{ padding: "20px", textAlign: "center" }}>
-        <h2 className="mb-[20px] mt-[50px]">{t("SomethingWentWrong")}...</h2>
-        <button
-          className="min-w-[180px] bg-blue-500 hover:bg-blue-700 text-white py-2 px-4 rounded mt-[30px]"
-          onClick={() => handleErrorButtonClick(error)}
-        >
-          {t("ClickToSendErrorReportEmailToDeveloper")}
-        </button>
-        <pre style={{ color: "red", marginTop: "50px" }}>{error.name}</pre>
-        <pre style={{ color: "red", marginTop: "10px", marginBottom: "50px" }}>
-          {error.message}
-        </pre>
-      </div>
-    );
+  const onChangeLanguage = async (language: string) => {
+    if (changingRef.current || language === currentLanguage) return;
+    changingRef.current = true;
+    setIsChangingLanguage(true);
+    setLanguageError(false);
+    try {
+      await new Promise<void>((resolve, reject) => {
+        void i18n.changeLanguage(language, (error) => {
+          if (error) reject(error);
+          else resolve();
+        }).catch(reject);
+      });
+    } catch {
+      setLanguageError(true);
+    } finally {
+      changingRef.current = false;
+      setIsChangingLanguage(false);
+    }
   };
 
   return (
-    <ErrorBoundary
-      FallbackComponent={ErrorFallback}
-      onReset={() => {
-        // Reset any state or navigate somewhere on retry
-        window.location.href = "/";
-      }}
-    >
-      <main className="w-[100%] flex flex-col space-y-4  items-center justify-center bg-[#f5f5f5]">
-        <ToastContainer />
-        <Tabs className="h-[98vh] w-[100%] p-2 bg-[#f5f5f5]">
-          <TabList>
-            <Tab>{t("welcome")}</Tab>
-            <Tab>1. {t("database")}</Tab>
-            <Tab>2. {t("settings")}</Tab>
-            <Tab>3. {t("statements")}</Tab>
-            <Tab>4. {t("qSortDesign")}</Tab>
-            <Tab>5. {t("userInterfaceLanguage")}</Tab>
-            <Tab>6. {t("webHost")}</Tab>
-            <Tab>7. {t("results")}</Tab>
-          </TabList>
+    <main className="flex w-full flex-col items-center bg-[#f5f5f5]">
+      <ToastContainer />
+      <Tabs className="min-h-screen w-full bg-[#f5f5f5] p-2">
+        <TabList>
+          <Tab>{t("welcome")}</Tab>
+          <Tab>1. {t("database")}</Tab>
+          <Tab>2. {t("settings")}</Tab>
+          <Tab>3. {t("statements")}</Tab>
+          <Tab>4. {t("qSortDesign")}</Tab>
+          <Tab>5. {t("userInterfaceLanguage")}</Tab>
+          <Tab>6. {t("webHost")}</Tab>
+          <Tab>7. {t("results")}</Tab>
+        </TabList>
 
-          <TabPanel className="flex flex-col justify-center">
-            <div className="justify-self-right w-[100%]">
-              <div className="flex flex-row justify-between pl-6 pr-6 w-[100%]">
-                <div id="selectLanguageDiv" className="">
-                  <div>{t("selectLanguage")}</div>
-                  <div className="flex flex-wrap space-x-1 space-y-1 overflow-x-auto ">
-                    {languages.map((lng) => {
-                      return (
-                        <button
-                          onClick={() => onChangeLanguage(lng)}
-                          key={uuidv4()}
-                          className={clsx(
-                            "bg-blue-500 hover:bg-blue-700 text-white px-2 py-2 rounded-md min-w-[50px] ",
-                            {
-                              "bg-opacity-100": lng === currentLanguage,
-                              "bg-opacity-50": lng !== currentLanguage,
-                            },
-                          )}
-                        >
-                          <div className="flex flex-row gap-2 justify-center">
-                            {getLangAbbreviation(lng)}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+        <TabPanel>
+          <div className="w-full">
+            <div className="flex w-full flex-col gap-4 p-4 lg:flex-row lg:items-start lg:justify-between lg:px-6">
+              <div id="selectLanguageDiv" className="min-w-0">
+                <div className="mb-2">{t("selectLanguage")}</div>
+                <div className="flex flex-wrap gap-2" role="group" aria-label={t("selectLanguage")}>
+                  {SUPPORTED_LANGUAGES.map((lng) => (
+                    <button
+                      key={lng}
+                      type="button"
+                      lang={lng}
+                      aria-pressed={lng === currentLanguage}
+                      disabled={isChangingLanguage || isApplyingDefaults}
+                      onClick={() => void onChangeLanguage(lng)}
+                      className={choiceStyles(lng === currentLanguage)}
+                    >
+                      {getLangAbbreviation(lng)}
+                    </button>
+                  ))}
                 </div>
-                <div id="displayModeDiv" className="">
-                  <div className="text-center">
-                    {t("selectConfiguratorDisplayMode")}
-                  </div>
-                  <div className="flex flex-row justify-self-center">
-                    <Button
-                      id="beginner"
-                      styleClass={`bg-blue-500 text-white hover:bg-blue-700 ${
-                        showDescriptionBeginner
-                          ? "bg-opacity-100"
-                          : "bg-opacity-50"
-                      }`}
-                      label={t("novice")}
-                      onClick={setMode}
-                    ></Button>
-                    <Button
-                      id="pro"
-                      label={t("expert")}
-                      styleClass={`bg-[#3b82f6] text-white hover:bg-blue-700 ${
-                        showDescriptionPro ? "bg-opacity-100" : "bg-opacity-50"
-                      }`}
-                      onClick={setMode}
-                    ></Button>
-                  </div>
-                  <div className="justify-self-center">
-                    {showDescriptionPro && (
-                      <div>{t("displaysEssentialInformation")}</div>
-                    )}
-                    {showDescriptionBeginner && (
-                      <div>{t("displaysIndepthDescriptionsAndDirections")}</div>
-                    )}
-                  </div>
+                {languageError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    {t("appLanguageChangeFailed", { defaultValue: "Unable to change the interface language. Please try again." })}
+                  </p>
+                )}
+                {defaultsError && (
+                  <p role="alert" className="mt-2 text-sm text-red-700">
+                    {t("appResearchDefaultsFailed", { defaultValue: "Unable to apply the research language defaults." })}
+                  </p>
+                )}
+              </div>
+
+              <div id="displayModeDiv" className="flex shrink-0 flex-col items-start lg:items-center">
+                <div className="mb-2">{t("selectConfiguratorDisplayMode")}</div>
+                <div className="flex flex-wrap gap-2" role="group" aria-label={t("selectConfiguratorDisplayMode")}>
+                  <button
+                    type="button"
+                    id="beginner"
+                    aria-pressed={mode === "beginner"}
+                    className={choiceStyles(mode === "beginner")}
+                    onClick={() => applyDisplayMode("beginner")}
+                  >
+                    {t("novice")}
+                  </button>
+                  <button
+                    type="button"
+                    id="pro"
+                    aria-pressed={mode === "pro"}
+                    className={choiceStyles(mode === "pro")}
+                    onClick={() => applyDisplayMode("pro")}
+                  >
+                    {t("expert")}
+                  </button>
+                </div>
+                <div className="mt-2 max-w-sm text-sm text-gray-700 lg:text-center">
+                  {mode === "pro"
+                    ? t("displaysEssentialInformation")
+                    : t("displaysIndepthDescriptionsAndDirections")}
                 </div>
               </div>
-              <Start />
             </div>
-          </TabPanel>
-
-          <TabPanel>
-            <Databases />
-          </TabPanel>
-          <TabPanel>
-            <Config />
-          </TabPanel>
-          <TabPanel>
-            <Statements />
-          </TabPanel>
-          <TabPanel>
-            <Map />
-          </TabPanel>
-          <TabPanel>
-            <Language />
-          </TabPanel>
-          <TabPanel>
-            <WebHost />
-          </TabPanel>
-          <TabPanel>
-            <Results />
-          </TabPanel>
-        </Tabs>
-      </main>
-    </ErrorBoundary>
+            <Start />
+          </div>
+        </TabPanel>
+        <TabPanel><Databases /></TabPanel>
+        <TabPanel><Config /></TabPanel>
+        <TabPanel><Statements /></TabPanel>
+        <TabPanel><Map /></TabPanel>
+        <TabPanel><Language /></TabPanel>
+        <TabPanel><WebHost /></TabPanel>
+        <TabPanel><Results /></TabPanel>
+      </Tabs>
+    </main>
   );
 };

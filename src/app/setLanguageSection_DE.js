@@ -1,19 +1,9 @@
-import { useStore } from "../GlobalState/useStore.js";
-import showSectionDefaults_DE from "../sections/language/textAreaDefaultObject_DE";
+import { setLanguageSection } from "./setLanguageSection.js";
+import { resolveSupportedLanguage } from "./languageRegistry.js";
 
-const setLanguageSection_DE = async (language) => {
-  if (!language) {
-    console.error("Language is not defined");
-    return;
-  }
-
-  if (typeof language !== "string") {
-    console.error("Language must be a string");
-    return;
-  }
-  const german = await { ...showSectionDefaults_DE() };
-  useStore.setState(german);
-  return;
+// Compatibility wrapper for existing imports.
+export const setLanguageSection_DE = (language = "de") => {
+  if (typeof language !== "string" || !language.trim() ||
+      resolveSupportedLanguage(language) !== "de") return;
+  return setLanguageSection("de");
 };
-
-export { setLanguageSection_DE };

@@ -1,21 +1,9 @@
-import { useStore } from "../GlobalState/useStore.js";
-import showSectionDefaults_NL from "../sections/language/textAreaDefaultObject_NL";
+import { setLanguageSection } from "./setLanguageSection.js";
+import { resolveSupportedLanguage } from "./languageRegistry.js";
 
-const setLanguageSection_NL = (language) => {
-  if (!language) {
-    console.error("Language is not defined");
-    return;
-  }
-
-  if (typeof language !== "string") {
-    console.error("Language must be a string");
-    return;
-  }
-
-  const dutch = showSectionDefaults_NL();
-
-  useStore.setState(dutch);
-  return;
+// Compatibility wrapper for existing imports.
+export const setLanguageSection_NL = (language = "nl") => {
+  if (typeof language !== "string" || !language.trim() ||
+      resolveSupportedLanguage(language) !== "nl") return;
+  return setLanguageSection("nl");
 };
-
-export { setLanguageSection_NL };

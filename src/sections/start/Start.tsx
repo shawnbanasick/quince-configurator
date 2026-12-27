@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import HeroImage from "../../assets/images/HeroImage.svg?react";
 import dropZoneViz from "../../assets/images/dropFilesViz.png";
 import newSetupFilesViz from "../../assets/images/newSetupFilesViz.png";
@@ -10,6 +12,11 @@ import { useTranslation } from "react-i18next";
 import ReactHTMLParser from "html-react-parser";
 import { useStore } from "../../GlobalState/useStore";
 import { VersionHistory } from "./VersionHistory";
+import {
+  CITATIONS,
+  LATEST_RELEASE_VERSION,
+  TEMPLATE_DOWNLOAD_URL,
+} from "./releaseMetadata";
 
 interface GlobalState {
   version: string;
@@ -17,296 +24,347 @@ interface GlobalState {
 
 const getVersion = (state: GlobalState) => state.version;
 
+const LINK_CLASSES =
+  "break-words text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+
+const SIMPLE_FEATURE_KEYS = [
+  "features1",
+  "features2",
+  "features3",
+  "features4",
+  "features5",
+] as const;
+
+const DEMOS = [
+  {
+    titleKey: "demo1",
+    url: "https://quince-sort.netlify.app/#/",
+    qrCode: qrCodeEnglish,
+    qrAltKey: "startEnglishDemoQrAlt",
+    qrAlt: "QR code for English demo",
+    linkLabelKey: "startEnglishDemoLink",
+    linkLabel: "Open the English demo",
+  },
+  {
+    titleKey: "demo3",
+    url: "https://quince-sort-japanese.netlify.app/",
+    qrCode: qrCodeJapanese,
+    qrAltKey: "startJapaneseDemoQrAlt",
+    qrAlt: "QR code for Japanese demo",
+    linkLabelKey: "startJapaneseDemoLink",
+    linkLabel: "Open the Japanese demo",
+  },
+] as const;
+
+const SectionHeading = ({
+  children,
+  centered = false,
+}: {
+  children: ReactNode;
+  centered?: boolean;
+}) => (
+  <h2 className={`mt-8 mb-2 text-2xl font-semibold sm:text-3xl ${centered ? "text-center" : ""}`}>
+    {children}
+  </h2>
+);
+
+const ExternalLink = ({
+  href,
+  children,
+  label,
+}: {
+  href: string;
+  children: ReactNode;
+  label?: string;
+}) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={LINK_CLASSES}
+    aria-label={label}
+  >
+    {children}
+  </a>
+);
+
+const FeatureItem = ({ children }: { children: ReactNode }) => (
+  <li className="flex items-start gap-3 py-1">
+    <span
+      aria-hidden="true"
+      className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-500"
+    />
+    <div className="min-w-0 flex-1 break-words">{children}</div>
+  </li>
+);
+
+const InstructionImage = ({
+  src,
+  alt,
+  large = false,
+}: {
+  src: string;
+  alt: string;
+  large?: boolean;
+}) => (
+  <img
+    src={src}
+    alt={alt}
+    loading="lazy"
+    className={`mx-auto my-8 block h-auto w-auto max-w-full object-contain ${large ? "max-h-[700px]" : "max-h-[500px]"}`}
+  />
+);
+
+const DemoCard = ({
+  title,
+  linkText,
+  url,
+  qrCode,
+  qrAlt,
+  linkLabel,
+}: {
+  title: ReactNode;
+  linkText: ReactNode;
+  url: string;
+  qrCode: string;
+  qrAlt: string;
+  linkLabel: string;
+}) => (
+  <div className="flex min-w-0 flex-col items-center rounded-xl border border-gray-200 bg-white p-6 text-center shadow-lg transition-shadow hover:shadow-xl">
+    <h3 className="mb-5 text-lg font-semibold">{title}</h3>
+    <div className="mb-4">
+      <ExternalLink href={url} label={linkLabel}>{linkText}</ExternalLink>
+    </div>
+    <img
+      src={qrCode}
+      className="h-auto w-[100px] max-w-full object-contain"
+      alt={qrAlt}
+      loading="lazy"
+    />
+  </div>
+);
+
+const CitationEntry = ({
+  citation,
+}: {
+  citation: (typeof CITATIONS)[number];
+}) => (
+  <div className="break-words pl-6 -indent-6">
+    {`${citation.authors}. “${citation.title}${citation.publishedVersion ? ` V${citation.publishedVersion}` : ""}”. Zenodo, ${citation.publicationDate}. `}
+    <ExternalLink href={citation.doiUrl}>{citation.doiUrl}</ExternalLink>
+  </div>
+);
+
+const InstructionList = ({ children }: { children: ReactNode }) => (
+  <ol className="mt-4 list-decimal space-y-8 pl-6 text-base leading-relaxed sm:text-xl lg:text-2xl">
+    {children}
+  </ol>
+);
+
 const Start = () => {
   const { t } = useTranslation();
+  const pageRef = useRef<HTMLDivElement>(null);
   const version = useStore(getVersion);
-  const frontPageVersion = version.replace("Quince ", "");
+
+  // Reset scroll on entry/reload, even when the app uses a nested scroll area.
+  useLayoutEffect(() => {
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+
+    const resetScroll = () => {
+      // Reset the start page's scrolling ancestors as well as the window.
+      let element = pageRef.current?.parentElement;
+      while (element) {
+        if (element.scrollTop !== 0) {
+          element.scrollTop = 0;
+        }
+        element = element.parentElement;
+      }
+      window.scrollTo(0, 0);
+    };
+
+    resetScroll();
+    // Retry once after the layout settles, not on subsequent state changes.
+    const frame = window.requestAnimationFrame(resetScroll);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, []);
+
+  const frontPageVersion =
+    (typeof version === "string"
+      ? version.trim().replace(/^Quince\s+/i, "").trim()
+      : "") || LATEST_RELEASE_VERSION;
+
+  // Existing bundled translations contain HTML. Preserve their formatting.
+  // Do not use this helper with user-provided or otherwise untrusted strings.
+  const translatedHtml = (key: string) => ReactHTMLParser(t(key));
 
   return (
-    <div className="flex flex-col items-center justify-center  w-[100%] bg-[#f5f5f5]  text-gray-900">
-      <HeroImage className="w-[70vw]" />
-      <div className="mt-8 w-9/12 align-self-center items-center justify-center text-center font-semibold text-3xl">
-        {"Version: 1.0.12"}
-      </div>
+    <div ref={pageRef} className="flex w-full flex-col items-center bg-[#f5f5f5] text-gray-900">
+      <HeroImage
+        className="h-auto w-[min(60vw,560px)] max-w-full"
+        role="img"
+        aria-label="Quince"
+      />
+      <h1 className="mt-8 px-4 text-center text-2xl font-semibold sm:text-3xl">
+        {t("startVersion", {
+          version: frontPageVersion,
+          defaultValue: "Version: {{version}}",
+        })}
+      </h1>
       <VersionHistory />
 
-      {/* WHAT IS IT? */}
-      <div className="mt-8 w-9/12 align-self-center items-center justify-center font-semibold text-3xl">
-        {ReactHTMLParser(t("what0"))}
-      </div>
-      <div className="mt-2 w-9/12 align-self-center text-base">
-        {ReactHTMLParser(t("what1"))}{" "}
-      </div>
-      <div className="mt-5 w-9/12 align-self-center text-base">
-        {ReactHTMLParser(t("what2"))}
-        <a
-          className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://github.com/shawnbanasick/quince"
-        >
-          (link)
-        </a>{" "}
-        {ReactHTMLParser(t("what3"))}{" "}
-      </div>
-      {/* FEATURES */}
-      <div className="mt-8 w-9/12 align-self-center font-semibold text-3xl">
-        {ReactHTMLParser(t("features0"))}
-      </div>
-      <div className="w-9/12 align-self-center flex justify-start">
-        <ul className="space-y-1 text-gray-900">
-          <li className="flex items-center h-2 p-3">
-            <span className="w-2 h-2 bg-[#3b82f6] rounded-full mr-3"></span>
-            {ReactHTMLParser(t("features1"))}
-          </li>
-          <li className="flex items-center h-2 p-3">
-            <span className="w-2 h-2 bg-[#3b82f6] rounded-full mr-3"></span>
-            {ReactHTMLParser(t("features2"))}
-          </li>
-          <li className="flex items-center h-2 p-3">
-            <span className="w-2 h-2 bg-[#3b82f6] rounded-full mr-3"></span>
-            {ReactHTMLParser(t("features3"))}
-          </li>
-          <li className="flex items-center h-2 p-3">
-            <span className="w-2 h-2 bg-[#3b82f6] rounded-full mr-3"></span>
-            {ReactHTMLParser(t("features4"))}
-          </li>
-          <li className="flex items-center h-2 p-3">
-            <span className="w-2 h-2 bg-[#3b82f6] rounded-full mr-3"></span>
-            {ReactHTMLParser(t("features5"))}
-          </li>
-          <li className="flex items-center h-2 p-3">
-            <span className="w-2 h-2 bg-[#3b82f6] rounded-full mr-3"></span>
-            {ReactHTMLParser(t("features6"))} (
-            <a
-              className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://drive.google.com/file/d/1C3ppvAEKJmaQH6jqbI0qMtM_W5FO7C2g/view?usp=sharing"
-            >
-              {ReactHTMLParser(t("features7"))}
-            </a>
-            )
-          </li>
-          <li className="flex items-center h-2 p-3">
-            <span className="w-2 h-2 bg-[#3b82f6] rounded-full mr-3"></span>
-            {ReactHTMLParser(t("features8"))}&nbsp; (
-            <a
-              className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://github.com/shawnbanasick/kade"
-            >
-              KADE
-            </a>
-            &nbsp; /&nbsp;
-            <a
-              className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://qmethod.org/pqmethod-software/"
-            >
-              PQMethod
-            </a>
-            )
-          </li>
-        </ul>
-      </div>
-      <div className="mt-8 w-9/12 align-self-center font-semibold text-3xl mb-2">
-        {ReactHTMLParser(t("demo4"))}
-      </div>
-      <div className="w-9/12 align-self-center flex flex-row justify-start ml-6 gap-6">
-        {/* English Card */}
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl transition-shadow duration-300">
-          <div className="flex flex-col items-center text-center">
-            <h3 className="text-lg font-semibold text-gray-900 mb-5">
-              {ReactHTMLParser(t("demo1"))}
-            </h3>
-            <a
-              className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400 mb-4"
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://quince-sort.netlify.app/#/"
-            >
-              {ReactHTMLParser(t("demo2"))}
-            </a>
-            <img
-              src={qrCodeEnglish}
-              className="w-auto max-w-[100px] max-h-[180px]"
-              alt="QR code for English demo"
-              loading="lazy"
-            />
+      <div className="w-full max-w-6xl px-4 pb-12 sm:px-8 lg:w-9/12">
+        <section>
+          <SectionHeading centered>{translatedHtml("what0")}</SectionHeading>
+          <div className="mt-2 text-base">{translatedHtml("what1")}</div>
+          <div className="mt-5 text-base">
+            {translatedHtml("what2")}{" "}
+            <ExternalLink href="https://github.com/shawnbanasick/quince">
+              {t("startRepositoryLink", { defaultValue: "(GitHub repository)" })}
+            </ExternalLink>{" "}
+            {translatedHtml("what3")}
           </div>
-        </div>
+        </section>
 
-        {/* Japanese Card */}
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl transition-shadow duration-300">
-          <div className="flex flex-col items-center text-center">
-            <h3 className="text-lg font-semibold text-gray-900 mb-5">
-              {ReactHTMLParser(t("demo3"))}
-            </h3>
-            <a
-              className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400 mb-4"
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://quince-sort-japanese.netlify.app/"
-            >
-              {ReactHTMLParser(t("demo2"))}
-            </a>
-            <img
-              src={qrCodeJapanese}
-              className="w-auto max-w-[100px] max-h-[180px]"
-              alt="QR code for Japanese demo"
-              loading="lazy"
-            />
+        <section>
+          <SectionHeading>{translatedHtml("features0")}</SectionHeading>
+          <ul className="space-y-1">
+            {SIMPLE_FEATURE_KEYS.map((key) => (
+              <FeatureItem key={key}>{translatedHtml(key)}</FeatureItem>
+            ))}
+            <FeatureItem>
+              {translatedHtml("features6")} (
+              <ExternalLink href="https://drive.google.com/file/d/1C3ppvAEKJmaQH6jqbI0qMtM_W5FO7C2g/view?usp=sharing">
+                {translatedHtml("features7")}
+              </ExternalLink>
+              )
+            </FeatureItem>
+            <FeatureItem>
+              {translatedHtml("features8")} (
+              <ExternalLink href="https://github.com/shawnbanasick/kade">
+                KADE
+              </ExternalLink>
+              {" / "}
+              <ExternalLink href="https://qmethod.org/pqmethod-software/">
+                PQMethod
+              </ExternalLink>
+              )
+            </FeatureItem>
+          </ul>
+        </section>
+
+        <section>
+          <SectionHeading>{translatedHtml("demo4")}</SectionHeading>
+          <div className="grid w-full max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
+            {DEMOS.map((demo) => (
+              <DemoCard
+                key={demo.titleKey}
+                title={translatedHtml(demo.titleKey)}
+                linkText={translatedHtml("demo2")}
+                url={demo.url}
+                qrCode={demo.qrCode}
+                qrAlt={t(demo.qrAltKey, { defaultValue: demo.qrAlt })}
+                linkLabel={t(demo.linkLabelKey, { defaultValue: demo.linkLabel })}
+              />
+            ))}
           </div>
-        </div>
-      </div>
-      <div className="mt-10 w-9/12 align-self-center font-semibold text-3xl mb-2">
-        Citations
-      </div>
-      <div className="w-7/12 text-2xl -indent-6 pl-6">
-        {`Shawn Banasick and Stephen Jeffares. “Quince V${frontPageVersion}”. Zenodo, October 25, 2025. `}
-        <a
-          className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://doi.org/10.5281/zenodo.17438714"
-        >
-          https://doi.org/10.5281/zenodo.17438714
-        </a>
-      </div>
-      <div className="mt-8 w-7/12 text-2xl -indent-6 pl-6">
-        {`Shawn Banasick. “Quince Configurator V${frontPageVersion}”. Zenodo, October 25, 2025. `}
-        <a
-          className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://doi.org/10.5281/zenodo.17438862"
-        >
-          https://doi.org/10.5281/zenodo.17438862
-        </a>
-      </div>
-      <div className="mt-10 w-9/12 align-self-center font-semibold text-3xl mb-2">
-        Contact
-      </div>
-      <div className="w-7/12 text-2xl -indent-6 pl-6">
-        {`Send comments or suggestions to ken.q.tools@gmail.com`}
-      </div>
+        </section>
 
-      {/* HOW DOES IT WORK? */}
-      <div className="flex flex-col justify-center items-center">
-        <div className="mt-12 w-9/12 align-self-center font-semibold text-3xl">
-          {ReactHTMLParser(t("setup1"))}
-        </div>
-        <div className="mt-2 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          1. {ReactHTMLParser(t("setup2"))}{" "}
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          2. {ReactHTMLParser(t("setup3"))}
-          <a
-            className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://github.com/shawnbanasick/quince/releases/download/v1.0.12/quince-v1012-Template.zip"
-          >
-            (link)
-          </a>{" "}
-          {ReactHTMLParser(t("setup4"))}{" "}
-          <a
-            className="text-blue-600 underline underline-offset-2 decoration-4 decoration-blue-300 hover:decoration-blue-400"
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://drive.google.com/file/d/1lVHtw2vfbOLClSJSEynjQCgVrjOVFBAx/view?usp=sharing"
-          >
-            (link)
-          </a>{" "}
-        </div>
+        <section className="mt-10">
+          <SectionHeading>{t("startCitations", { defaultValue: "Citations" })}</SectionHeading>
+          <div className="mx-auto mt-4 max-w-4xl space-y-8 text-base sm:text-xl lg:text-2xl">
+            {CITATIONS.map((citation) => (
+              <CitationEntry key={citation.doiUrl} citation={citation} />
+            ))}
+          </div>
+        </section>
 
-        <div className="mt-8 w-7/12 align-self-center text-2xl pl-6">
-          {ReactHTMLParser(t("setup5"))}
-        </div>
-        <div>
-          <img
-            src={quinceTemplate}
-            className="w-auto max-w-[900px]  max-h-[700px] mt-8"
-            alt={"template files image"}
-            loading="lazy"
-          />
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl pl-6">
-          {" "}
-          {ReactHTMLParser(t("setup6"))}
-        </div>
-        <div>
-          <img
-            src={settingsFolder}
-            className="w-auto max-w-[800px]  max-h-[500px] mt-8 mb-8"
-            alt={"settings folder image"}
-            loading="lazy"
-          />
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          3. {ReactHTMLParser(t("setup7"))}
-          <img
-            src={newSetupFilesViz}
-            className="w-auto max-w-[800px]  max-h-[500px] mt-8 justify-self-center mb-8"
-            alt={"edit new files visualization"}
-            loading="lazy"
-          />
-          {ReactHTMLParser(t("setup8"))}
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          4. {ReactHTMLParser(t("setup9"))}
-        </div>
-        <img
-          src={dropZoneViz}
-          className="w-auto max-w-[800px]  max-h-[500px] mt-8"
-          alt={"edit files visualization"}
-          loading="lazy"
-        />
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          5. {ReactHTMLParser(t("setup10"))}
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          6. {ReactHTMLParser(t("setup11"))}
-        </div>
-        <div className="mt-12 w-9/12 align-self-center font-semibold text-3xl">
-          {ReactHTMLParser(t("setup12"))}
-        </div>
-        <div className="mt-4 w-7/12 align-self-center text-2xl">
-          {ReactHTMLParser(t("setup13"))}
-        </div>
-        <div className="mt-4 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          1. {ReactHTMLParser(t("setup14"))}
-        </div>
-        <img
-          src={editFilesViz}
-          className="w-auto max-w-[800px]  max-h-[500px] mt-8"
-          alt={"edit files visualization"}
-          loading="lazy"
-        />
-        <div className="mt-4 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          2. {ReactHTMLParser(t("setup15"))}
-        </div>
-        <div className="mt-4 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          3. {ReactHTMLParser(t("setup16"))}
-        </div>
-        <div className="mt-8 w-9/12 align-self-center font-semibold text-3xl">
-          {ReactHTMLParser(t("setup17"))}
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          1. {ReactHTMLParser(t("setup18"))}
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          2. {ReactHTMLParser(t("setup19"))}
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6">
-          3. {ReactHTMLParser(t("setup20"))}
-        </div>
-        <div className="mt-8 w-7/12 align-self-center text-2xl -indent-6 pl-6 mb-12">
-          4. {ReactHTMLParser(t("setup21"))}
-        </div>
+        <section className="mt-10">
+          <SectionHeading>{t("startContact", { defaultValue: "Contact" })}</SectionHeading>
+          <div className="mx-auto max-w-4xl break-words text-base sm:text-xl lg:text-2xl">
+            {t("startContactMessage", {
+              email: "ken.q.tools@gmail.com",
+              defaultValue: "Send comments or suggestions to {{email}}",
+            })}
+          </div>
+        </section>
+
+        <section className="mt-12">
+          <SectionHeading>{translatedHtml("setup1")}</SectionHeading>
+          <InstructionList>
+            <li>{translatedHtml("setup2")}</li>
+            <li>
+              {translatedHtml("setup3")}{" "}
+              <ExternalLink href={TEMPLATE_DOWNLOAD_URL}>
+                {t("startTemplateLink", { defaultValue: "(template download)" })}
+              </ExternalLink>{" "}
+              {translatedHtml("setup4")}{" "}
+              <ExternalLink href="https://drive.google.com/file/d/1lVHtw2vfbOLClSJSEynjQCgVrjOVFBAx/view?usp=sharing">
+                {t("startSetupResourceLink", { defaultValue: "(additional resource)" })}
+              </ExternalLink>
+              <div className="mt-8">{translatedHtml("setup5")}</div>
+              <InstructionImage
+                src={quinceTemplate}
+                alt={t("startTemplateImageAlt", { defaultValue: "Template files" })}
+                large
+              />
+              <div>{translatedHtml("setup6")}</div>
+              <InstructionImage
+                src={settingsFolder}
+                alt={t("startSettingsImageAlt", { defaultValue: "Settings folder" })}
+              />
+            </li>
+            <li>
+              {translatedHtml("setup7")}
+              <InstructionImage
+                src={newSetupFilesViz}
+                alt={t("startNewFilesImageAlt", { defaultValue: "Editing new setup files" })}
+              />
+              <div>{translatedHtml("setup8")}</div>
+            </li>
+            <li>
+              {translatedHtml("setup9")}
+              <InstructionImage
+                src={dropZoneViz}
+                alt={t("startDropZoneImageAlt", { defaultValue: "Dropping files into the configurator" })}
+              />
+            </li>
+            <li>{translatedHtml("setup10")}</li>
+            <li>{translatedHtml("setup11")}</li>
+          </InstructionList>
+        </section>
+
+        <section className="mt-12">
+          <SectionHeading>{translatedHtml("setup12")}</SectionHeading>
+          <div className="mt-4 text-base leading-relaxed sm:text-xl lg:text-2xl">
+            {translatedHtml("setup13")}
+          </div>
+          <InstructionList>
+            <li>
+              {translatedHtml("setup14")}
+              <InstructionImage
+                src={editFilesViz}
+                alt={t("startEditFilesImageAlt", { defaultValue: "Editing existing files" })}
+              />
+            </li>
+            <li>{translatedHtml("setup15")}</li>
+            <li>{translatedHtml("setup16")}</li>
+          </InstructionList>
+        </section>
+
+        <section>
+          <SectionHeading>{translatedHtml("setup17")}</SectionHeading>
+          <InstructionList>
+            <li>{translatedHtml("setup18")}</li>
+            <li>{translatedHtml("setup19")}</li>
+            <li>{translatedHtml("setup20")}</li>
+            <li>{translatedHtml("setup21")}</li>
+          </InstructionList>
+        </section>
       </div>
     </div>
   );

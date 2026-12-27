@@ -1,21 +1,9 @@
-import { useStore } from "../GlobalState/useStore.js";
-import showSectionDefaults_zhHans from "../sections/language/textAreaDefaultObject_zhHans";
+import { setLanguageSection } from "./setLanguageSection.js";
+import { resolveSupportedLanguage } from "./languageRegistry.js";
 
-const setLanguageSection_zhHans = (language) => {
-  if (!language) {
-    console.error("Language is not defined");
-    return;
-  }
-
-  if (typeof language !== "string") {
-    console.error("Language must be a string");
-    return;
-  }
-
-  const chinese = showSectionDefaults_zhHans();
-
-  useStore.setState(chinese);
-  return;
+// Compatibility wrapper for existing imports.
+export const setLanguageSection_zhHans = (language = "zh-Hans") => {
+  if (typeof language !== "string" || !language.trim() ||
+      resolveSupportedLanguage(language) !== "zh-Hans") return;
+  return setLanguageSection("zh-Hans");
 };
-
-export { setLanguageSection_zhHans };

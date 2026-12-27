@@ -1,21 +1,9 @@
-import { useStore } from "../GlobalState/useStore.js";
-import showSectionDefaults_JA from "../sections/language/textAreaDefaultObject_JA";
+import { setLanguageSection } from "./setLanguageSection.js";
+import { resolveSupportedLanguage } from "./languageRegistry.js";
 
-const setLanguageSection_JA = (language) => {
-  if (!language) {
-    console.error("Language is not defined");
-    return;
-  }
-
-  if (typeof language !== "string") {
-    console.error("Language must be a string");
-    return;
-  }
-
-  const japanese = showSectionDefaults_JA();
-
-  useStore.setState(japanese);
-  return;
+// Compatibility wrapper for existing imports.
+export const setLanguageSection_JA = (language = "ja") => {
+  if (typeof language !== "string" || !language.trim() ||
+      resolveSupportedLanguage(language) !== "ja") return;
+  return setLanguageSection("ja");
 };
-
-export { setLanguageSection_JA };
